@@ -40,12 +40,12 @@
 - [x] `ExclusiveBetweenValidatorTests.cs` (`ExclusiveBetween` primitives, `IComparable<T>`, strings, nullables, custom `IComparer<T>`, 0 B happy path)
 
 ### 4. Equality and comparison rules
-- [ ] `EqualValidatorTests.cs`
-- [ ] `NotEqualValidatorTests.cs`
-- [ ] `GreaterThanValidatorTester.cs`
-- [ ] `GreaterThanOrEqualToValidatorTester.cs`
-- [ ] `LessThanValidatorTester.cs`
-- [ ] `LessThanOrEqualToValidatorTester.cs`
+- [x] `EqualValidatorTests.cs`
+- [x] `NotEqualValidatorTests.cs`
+- [x] `GreaterThanValidatorTester.cs`
+- [x] `GreaterThanOrEqualToValidatorTester.cs`
+- [x] `LessThanValidatorTester.cs`
+- [x] `LessThanOrEqualToValidatorTester.cs`
 
 ### 5. Incremental generator, C# Interceptors, and core diagnostics (`AOTV001`)
 - [~] Static discovery of `AbstractValidator<T>` subclasses and `RuleFor` calls (bootstrap)

@@ -43,7 +43,7 @@ internal static class RuleExpressionParser
             return;
         }
 
-        var ruleCalls = ParseRuleCalls(calls, semanticModel, diagnostics, ct);
+        var ruleCalls = ParseRuleCalls(calls, targetInfo.LeafType, semanticModel, diagnostics, ct);
         if (ruleCalls.Count > 0)
         {
             propertyRules.Add(new PropertyRuleModel(
@@ -95,6 +95,7 @@ internal static class RuleExpressionParser
 
     private static List<RuleCallModel> ParseRuleCalls(
         List<InvocationExpressionSyntax> calls,
+        ITypeSymbol propertyType,
         SemanticModel semanticModel,
         List<DiagnosticInfo> diagnostics,
         CancellationToken ct)
@@ -103,8 +104,23 @@ internal static class RuleExpressionParser
         for (var i = 1; i < calls.Count; i++)
         {
             var call = calls[i];
-            if (call.Expression is not MemberAccessExpressionSyntax ma ||
-                !NullRangeRuleParser.TryParseRuleCall(call, ma.Name.Identifier.ValueText, semanticModel, ct, out var ruleCall))
+            if (call.Expression is not MemberAccessExpressionSyntax ma)
+            {
+                var diag = DiagnosticInfo.FromNodeIfNotSuppressed(DiagnosticKind.UnsupportedExpression, call, ct: ct);
+                if (diag is not null)
+                {
+                    diagnostics.Add(diag);
+                }
+
+                continue;
+            }
+
+            var methodName = ma.Name.Identifier.ValueText;
+            var parsed = ComparisonRuleParser.IsComparisonRuleMethod(methodName)
+                ? ComparisonRuleParser.TryParse(call, methodName, propertyType, semanticModel, ct, out var ruleCall)
+                : NullRangeRuleParser.TryParseRuleCall(call, methodName, semanticModel, ct, out ruleCall);
+
+            if (!parsed)
             {
                 var diag = DiagnosticInfo.FromNodeIfNotSuppressed(DiagnosticKind.UnsupportedExpression, call, ct: ct);
                 if (diag is not null)

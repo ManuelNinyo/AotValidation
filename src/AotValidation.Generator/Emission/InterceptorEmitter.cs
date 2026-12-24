@@ -253,9 +253,10 @@ internal static class InterceptorEmitter
         sb.AppendLine("            global::System.ArgumentNullException.ThrowIfNull(instance);");
         sb.AppendLine($"            global::System.Collections.Generic.List<{failureType}>? errors = null;");
 
+        var ruleIndex = 0;
         for (var i = 0; i < validator.PropertyRules.Length; i++)
         {
-            RuleEmitter.EmitPropertyRule(sb, validator.PropertyRules[i], i, failureType, hoistedNames);
+            RuleEmitter.EmitPropertyRule(sb, validator, validator.PropertyRules[i], i, ref ruleIndex, failureType, hoistedNames);
         }
 
         sb.AppendLine($"            return errors is null ? {resultType}.Valid : new {resultType}(errors);");

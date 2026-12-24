@@ -32,6 +32,12 @@ internal enum RuleKind
     ExactLength,
     InclusiveBetween,
     ExclusiveBetween,
+    Equal,
+    NotEqual,
+    GreaterThan,
+    GreaterThanOrEqualTo,
+    LessThan,
+    LessThanOrEqualTo,
 }
 
 internal enum OperandKind
@@ -52,7 +58,8 @@ internal sealed record RuleCallModel(
     RuleKind Kind,
     RuleOperand? FirstOperand,
     RuleOperand? SecondOperand,
-    RuleOperand? ComparerOperand);
+    RuleOperand? ComparerOperand,
+    ComparisonRuleModel? Comparison = null);
 
 internal sealed record PropertyRuleModel(
     string PropertyName,

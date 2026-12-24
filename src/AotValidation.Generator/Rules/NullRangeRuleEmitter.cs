@@ -41,7 +41,7 @@ internal static class NullRangeRuleEmitter
         string failureType,
         Dictionary<string, string> hoistedNames)
     {
-        if (!NeedsLocalVariable(propRule))
+        if (!NeedsLocalVariableForNullRange(propRule))
         {
             return;
         }
@@ -55,11 +55,16 @@ internal static class NullRangeRuleEmitter
         }
     }
 
-    private static bool NeedsLocalVariable(PropertyRuleModel propRule)
+    internal static bool NeedsLocalVariableForNullRange(PropertyRuleModel propRule)
     {
         for (var i = 0; i < propRule.Rules.Length; i++)
         {
             var rule = propRule.Rules[i];
+            if (rule.Comparison is not null)
+            {
+                continue;
+            }
+
             if (rule.Kind == RuleKind.NotNull && IsNonNullableValueType(propRule.TypeKind))
             {
                 continue;
@@ -104,7 +109,7 @@ internal static class NullRangeRuleEmitter
         };
     }
 
-    private static void EmitRuleCheck(
+    internal static void EmitRuleCheck(
         StringBuilder sb,
         PropertyRuleModel propRule,
         RuleCallModel rule,

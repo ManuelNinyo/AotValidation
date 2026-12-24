@@ -25,7 +25,8 @@ internal static class NullRangeRuleParser
             PropertyTypeKind typeKind,
             string typeFullyQualifiedName,
             string? elementOrUnderlyingTypeName,
-            bool supportsDirectComparison)
+            bool supportsDirectComparison,
+            ITypeSymbol leafType)
         {
             PropertyName = propertyName;
             DisplayName = displayName;
@@ -34,6 +35,7 @@ internal static class NullRangeRuleParser
             TypeFullyQualifiedName = typeFullyQualifiedName;
             ElementOrUnderlyingTypeName = elementOrUnderlyingTypeName;
             SupportsDirectComparison = supportsDirectComparison;
+            LeafType = leafType;
         }
 
         public string PropertyName { get; }
@@ -49,6 +51,8 @@ internal static class NullRangeRuleParser
         public string? ElementOrUnderlyingTypeName { get; }
 
         public bool SupportsDirectComparison { get; }
+
+        public ITypeSymbol LeafType { get; }
     }
 
     public static bool TryParseTargetProperty(
@@ -701,7 +705,8 @@ internal static class NullRangeRuleParser
             kind,
             typeFqn,
             elementOrUnderlying,
-            supportsDirectComparison);
+            supportsDirectComparison,
+            type);
     }
 
     private static (PropertyTypeKind Kind, string? ElementOrUnderlying, bool SupportsDirectComparison) ClassifyType(ITypeSymbol type)
