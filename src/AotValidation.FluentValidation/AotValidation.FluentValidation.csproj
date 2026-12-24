@@ -5,6 +5,7 @@
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>AotValidation.FluentValidation</PackageId>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <Description>Drop-in compatibility bridge enabling existing FluentValidation validators to run with zero reflection and Native AOT via AotValidation.</Description>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
@@ -19,5 +20,12 @@
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"
                       PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md"
+          Pack="true"
+          PackagePath="README.md"
+          Visible="false" />
   </ItemGroup>
 </Project>
