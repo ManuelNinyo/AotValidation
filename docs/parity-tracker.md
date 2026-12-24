@@ -23,9 +23,9 @@
 ## v0.1.0 — Foundation, Core Engine & Sync Interceptors
 
 ### 1. Core validation contracts and ValidationResult semantics
-- [~] `ValidationResultTests.cs` (bootstrap: `IsValid`, `Errors`, cached valid singleton for 0 B happy path)
-- [ ] `AbstractValidatorTester.cs`
-- [ ] `ValidateAndThrowTester.cs`
+- [x] `ValidationResultTests.cs` (`IsValid`, `Errors`, `RuleSetsExecuted`, `ToString()`, `ToDictionary()`, combining constructor, cached `ValidationResult.Valid` singleton for 0 B happy path, AOT-safe JSON serialization)
+- [x] `AbstractValidatorTester.cs` (core M1 contracts: `AbstractValidator<T>`, `IValidator<T>`, `IValidator.CanValidateInstancesOfType`, `RuleFor`, `Severity`)
+- [x] `ValidateAndThrowTester.cs` (`ValidateAndThrow` semantics and full `ValidationException` constructors & formatting)
 
 ### 2. Nullability and emptiness rules
 - [~] `NotNullTester.cs` (bootstrap: `NotNull`)
