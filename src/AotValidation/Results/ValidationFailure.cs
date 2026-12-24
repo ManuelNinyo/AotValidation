@@ -37,21 +37,43 @@ public class ValidationFailure
         AttemptedValue = attemptedValue;
     }
 
-    /// <summary>The name of the property.</summary>
+    /// <summary>
+    /// Gets or sets the name of the property.
+    /// </summary>
     public string PropertyName { get; set; }
 
-    /// <summary>The error message.</summary>
+    /// <summary>
+    /// Gets or sets the error message.
+    /// </summary>
     public string ErrorMessage { get; set; }
 
-    /// <summary>The property value that caused the failure.</summary>
+    /// <summary>
+    /// Gets or sets the property value that caused the failure.
+    /// </summary>
     public object? AttemptedValue { get; set; }
 
-    /// <summary>Severity associated with the failure.</summary>
+    /// <summary>
+    /// Gets or sets custom state associated with the failure.
+    /// </summary>
+    public object? CustomState { get; set; }
+
+    /// <summary>
+    /// Gets or sets the custom severity level associated with the failure.
+    /// </summary>
     public Severity Severity { get; set; } = Severity.Error;
 
-    /// <summary>Gets or sets the error code.</summary>
+    /// <summary>
+    /// Gets or sets the error code.
+    /// </summary>
     public string? ErrorCode { get; set; }
 
-    /// <summary>Returns a textual representation of the failure.</summary>
-    public override string ToString() => ErrorMessage;
+    /// <summary>
+    /// Gets or sets the formatted message placeholder values.
+    /// </summary>
+    public Dictionary<string, object?>? FormattedMessagePlaceholderValues { get; set; }
+
+    /// <summary>
+    /// Creates a textual representation of the failure.
+    /// </summary>
+    public override string ToString() => ErrorMessage ?? string.Empty;
 }
