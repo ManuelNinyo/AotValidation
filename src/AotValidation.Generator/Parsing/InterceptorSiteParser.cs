@@ -70,6 +70,11 @@ internal static class InterceptorSiteParser
             ? InterceptedMethodKind.ValidateAndThrow
             : InterceptedMethodKind.Validate;
 
+        if (ValidatorSymbolHelper.HasExplicitValidationOverride(concreteType, targetType!, methodKind))
+        {
+            return null;
+        }
+
         return BuildInterceptorSite(invocation, concreteType, targetType!, isBridge, methodKind, methodSymbol, context.SemanticModel, ct);
     }
 

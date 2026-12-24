@@ -1,4 +1,5 @@
 using System.Text;
+using AotValidation.Generator.Models;
 using Microsoft.CodeAnalysis;
 
 namespace AotValidation.Generator.Parsing;
@@ -25,29 +26,74 @@ internal static class ValidatorSymbolHelper
         var current = includeSelf ? symbol : symbol.BaseType;
         while (current is not null)
         {
-            if (current.IsGenericType)
+            if (TryMatchAbstractValidator(current, out targetType, out isBridge))
             {
-                var asmName = current.OriginalDefinition.ContainingAssembly?.Name;
-                var orig = current.OriginalDefinition.ToDisplayString();
-
-                if (string.Equals(asmName, CoreAssemblyName, StringComparison.Ordinal) &&
-                    string.Equals(orig, CoreAbstractValidatorDisplay, StringComparison.Ordinal))
-                {
-                    targetType = current.TypeArguments[0];
-                    isBridge = false;
-                    return true;
-                }
-
-                if (string.Equals(asmName, BridgeAssemblyName, StringComparison.Ordinal) &&
-                    string.Equals(orig, BridgeAbstractValidatorDisplay, StringComparison.Ordinal))
-                {
-                    targetType = current.TypeArguments[0];
-                    isBridge = true;
-                    return true;
-                }
+                return true;
             }
 
             current = current.BaseType;
+        }
+
+        targetType = null;
+        isBridge = false;
+        return false;
+    }
+
+    public static bool HasExplicitValidationOverride(
+        INamedTypeSymbol concreteType,
+        ITypeSymbol targetType,
+        InterceptedMethodKind methodKind)
+    {
+        var current = concreteType;
+        while (current is not null && !TryMatchAbstractValidator(current, out _, out _))
+        {
+            var hasMatchingOverride = current
+                .GetMembers()
+                .OfType<IMethodSymbol>()
+                .Any(method =>
+                    !method.IsStatic &&
+                    method.Parameters.Length == 1 &&
+                    SymbolEqualityComparer.Default.Equals(method.Parameters[0].Type, targetType) &&
+                    (string.Equals(method.Name, "Validate", StringComparison.Ordinal) ||
+                     (methodKind == InterceptedMethodKind.ValidateAndThrow &&
+                      string.Equals(method.Name, "ValidateAndThrow", StringComparison.Ordinal))));
+
+            if (hasMatchingOverride)
+            {
+                return true;
+            }
+
+            current = current.BaseType;
+        }
+
+        return false;
+    }
+
+    private static bool TryMatchAbstractValidator(
+        INamedTypeSymbol type,
+        out ITypeSymbol? targetType,
+        out bool isBridge)
+    {
+        if (type.IsGenericType)
+        {
+            var asmName = type.OriginalDefinition.ContainingAssembly?.Name;
+            var orig = type.OriginalDefinition.ToDisplayString();
+
+            if (string.Equals(asmName, CoreAssemblyName, StringComparison.Ordinal) &&
+                string.Equals(orig, CoreAbstractValidatorDisplay, StringComparison.Ordinal))
+            {
+                targetType = type.TypeArguments[0];
+                isBridge = false;
+                return true;
+            }
+
+            if (string.Equals(asmName, BridgeAssemblyName, StringComparison.Ordinal) &&
+                string.Equals(orig, BridgeAbstractValidatorDisplay, StringComparison.Ordinal))
+            {
+                targetType = type.TypeArguments[0];
+                isBridge = true;
+                return true;
+            }
         }
 
         targetType = null;

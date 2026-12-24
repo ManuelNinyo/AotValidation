@@ -32,6 +32,23 @@ internal sealed class EmptyWidgetValidator : AbstractValidator<Widget>
 {
 }
 
+internal sealed class OverridingWidgetValidator : AbstractValidator<Widget>
+{
+    public override ValidationResult Validate(Widget instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        return new ValidationResult([new ValidationFailure("Custom", "From override", instance.Name)]);
+    }
+}
+
+internal sealed class CustomThrowWidgetValidator : AbstractValidator<Widget>
+{
+    public CustomThrowWidgetValidator() => RuleFor(w => w.Name).NotEmpty();
+
+    public override void ValidateAndThrow(Widget instance) =>
+        throw new InvalidOperationException("Custom ValidateAndThrow override");
+}
+
 public sealed class GeneratorInterceptorTests
 {
     [Fact]
@@ -110,5 +127,36 @@ public sealed class GeneratorInterceptorTests
         Assert.True(result.IsValid);
         Assert.Same(ValidationResult.Valid, result);
         Assert.Equal(0, allocated);
+    }
+
+    [Fact]
+    public void ExplicitValidateOverride_ExecutesUserOverrideForValidateAndValidateAndThrow()
+    {
+        var validator = new OverridingWidgetValidator();
+        var widget = new Widget { Name = "Valid" };
+
+        var result = validator.Validate(widget);
+        Assert.False(result.IsValid);
+        var failure = Assert.Single(result.Errors);
+        Assert.Equal("Custom", failure.PropertyName);
+        Assert.Equal("From override", failure.ErrorMessage);
+
+        var ex = Assert.Throws<ValidationException>(() => validator.ValidateAndThrow(widget));
+        var exFailure = Assert.Single(ex.Errors);
+        Assert.Equal("From override", exFailure.ErrorMessage);
+    }
+
+    [Fact]
+    public void ExplicitValidateAndThrowOverride_ExecutesUserOverrideWhileValidateStillIntercepts()
+    {
+        var validator = new CustomThrowWidgetValidator();
+        var widget = new Widget { Name = "Sprocket" };
+
+        var valid = validator.Validate(widget);
+        Assert.True(valid.IsValid);
+        Assert.Same(ValidationResult.Valid, valid);
+
+        var ex = Assert.Throws<InvalidOperationException>(() => validator.ValidateAndThrow(widget));
+        Assert.Equal("Custom ValidateAndThrow override", ex.Message);
     }
 }
