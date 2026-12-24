@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AotValidation\AotValidation.csproj" />
+    <ProjectReference Include="..\..\src\AotValidation.FluentValidation\AotValidation.FluentValidation.csproj" />
     <ProjectReference Include="..\..\src\AotValidation.Generator\AotValidation.Generator.csproj" />
   </ItemGroup>
 </Project>
