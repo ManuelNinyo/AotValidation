@@ -78,9 +78,15 @@ internal enum RuleKind
     NotEmpty,
     MinimumLength,
     MaximumLength,
+    Equal,
+    NotEqual,
+    GreaterThan,
+    GreaterThanOrEqualTo,
+    LessThan,
+    LessThanOrEqualTo,
 }
 
-internal sealed record RuleCallModel(RuleKind Kind, int Argument);
+internal sealed record RuleCallModel(RuleKind Kind, int Argument, ComparisonRuleModel? Comparison = null);
 
 internal sealed record PropertyRuleModel(
     string PropertyName,

@@ -1,7 +1,9 @@
 using System.Collections.Immutable;
 using System.Text;
 using AotValidation.Generator.Diagnostics;
+using AotValidation.Generator.Emission;
 using AotValidation.Generator.Models;
+using AotValidation.Generator.Parsing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -152,7 +154,7 @@ public sealed class AotValidationGenerator : IIncrementalGenerator
             return;
         }
 
-        var ruleCalls = ParseRuleCalls(calls, semanticModel, diagnostics, ct);
+        var ruleCalls = ParseRuleCalls(calls, propSymbol, semanticModel, diagnostics, ct);
         if (ruleCalls.Count > 0)
         {
             var isString = propSymbol.Type.SpecialType == SpecialType.System_String;
@@ -200,6 +202,7 @@ public sealed class AotValidationGenerator : IIncrementalGenerator
 
     private static List<RuleCallModel> ParseRuleCalls(
         List<InvocationExpressionSyntax> calls,
+        IPropertySymbol propSymbol,
         SemanticModel semanticModel,
         List<DiagnosticInfo> diagnostics,
         CancellationToken ct)
@@ -214,7 +217,23 @@ public sealed class AotValidationGenerator : IIncrementalGenerator
                 continue;
             }
 
-            switch (ma.Name.Identifier.ValueText)
+            var methodName = ma.Name.Identifier.ValueText;
+            if (ComparisonRuleParser.IsComparisonRuleMethod(methodName))
+            {
+                if (ComparisonRuleParser.TryParse(call, methodName, propSymbol, semanticModel, ct, out var comparisonRule) &&
+                    comparisonRule is not null)
+                {
+                    ruleCalls.Add(comparisonRule);
+                }
+                else
+                {
+                    AddDiag(diagnostics, call);
+                }
+
+                continue;
+            }
+
+            switch (methodName)
             {
                 case "NotNull":
                     ruleCalls.Add(new RuleCallModel(RuleKind.NotNull, 0));
@@ -375,6 +394,7 @@ public sealed class AotValidationGenerator : IIncrementalGenerator
             if (!validatorMap.ContainsKey(v.FullyQualifiedName))
             {
                 validatorMap[v.FullyQualifiedName] = v;
+                ComparisonRuleEmitter.EmitStaticComparerFields(sb, v);
                 EmitValidatorMethod(sb, v);
             }
         }
@@ -426,11 +446,21 @@ public sealed class AotValidationGenerator : IIncrementalGenerator
         sb.AppendLine("            global::System.ArgumentNullException.ThrowIfNull(instance);");
         sb.AppendLine($"            global::System.Collections.Generic.List<{failureType}>? errors = null;");
 
+        var ruleIndex = 0;
         foreach (var propRule in validator.PropertyRules)
         {
             foreach (var rule in propRule.Rules)
             {
-                EmitRuleCheck(sb, propRule, rule, failureType);
+                if (ComparisonRuleEmitter.IsComparisonRuleKind(rule.Kind))
+                {
+                    ComparisonRuleEmitter.EmitRuleCheck(sb, validator, propRule, rule, ruleIndex, failureType);
+                }
+                else
+                {
+                    EmitRuleCheck(sb, propRule, rule, failureType);
+                }
+
+                ruleIndex++;
             }
         }
 

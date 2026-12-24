@@ -4,11 +4,63 @@ AotValidation.AbstractValidator<T>.AbstractValidator() -> void
 static AotValidation.AbstractValidator<T>.RuleFor<TProperty>(System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderInitial<T, TProperty>!
 virtual AotValidation.AbstractValidator<T>.Validate(T instance) -> AotValidation.Results.ValidationResult!
 virtual AotValidation.AbstractValidator<T>.ValidateAndThrow(T instance) -> void
+AotValidation.ComparisonRuleExtensions
+static AotValidation.ComparisonRuleExtensions.Equal<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.Equal<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression, System.Collections.Generic.IEqualityComparer<TProperty>? comparer) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.Equal<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty toCompare) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.Equal<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty toCompare, System.Collections.Generic.IEqualityComparer<TProperty>? comparer) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty valueToCompare) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty valueToCompare) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty valueToCompare) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty valueToCompare) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty valueToCompare) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty valueToCompare) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty valueToCompare) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty valueToCompare) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.ComparisonRuleExtensions.NotEqual<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.NotEqual<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression, System.Collections.Generic.IEqualityComparer<TProperty>? comparer) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.NotEqual<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty toCompare) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.ComparisonRuleExtensions.NotEqual<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty toCompare, System.Collections.Generic.IEqualityComparer<TProperty>? comparer) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
 AotValidation.DefaultValidatorExtensions
 static AotValidation.DefaultValidatorExtensions.MaximumLength<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, int maximumLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
 static AotValidation.DefaultValidatorExtensions.MinimumLength<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, int minimumLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
 static AotValidation.DefaultValidatorExtensions.NotEmpty<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
 static AotValidation.DefaultValidatorExtensions.NotNull<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+AotValidation.Internal.ComparisonValidationHelpers
+static AotValidation.Internal.ComparisonValidationHelpers.AreEqual<T>(T value, T valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.AreEqual<T>(T value, T valueToCompare, System.Collections.Generic.IEqualityComparer<T>? comparer) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsGreaterThan<T>(T value, T? valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsGreaterThan<T>(T? value, T valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsGreaterThan<T>(T? value, T? valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsGreaterThanNullable<T>(T? value, T? valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsGreaterThanOrEqualTo<T>(T value, T? valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsGreaterThanOrEqualTo<T>(T? value, T valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsGreaterThanOrEqualTo<T>(T? value, T? valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsGreaterThanOrEqualToNullable<T>(T? value, T? valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThan<T>(T value, T? valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThan<T>(T? value, T valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThan<T>(T? value, T? valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThanNullable<T>(T? value, T? valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThanOrEqualTo<T>(T value, T? valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThanOrEqualTo<T>(T? value, T valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThanOrEqualTo<T>(T? value, T? valueToCompare) -> bool
+static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThanOrEqualToNullable<T>(T? value, T? valueToCompare) -> bool
 AotValidation.Internal.ValidationHelpers
 static AotValidation.Internal.ValidationHelpers.AddFailure(ref System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>? errors, string! propertyName, string! errorMessage, object? attemptedValue) -> void
 static AotValidation.Internal.ValidationHelpers.FailsMaximumLength(string? value, int maxLength) -> bool
