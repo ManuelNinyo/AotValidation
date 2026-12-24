@@ -12,7 +12,7 @@
 
 | Milestone | Theme | Issues | Status |
 | --- | --- | --- | --- |
-| `v0.1.0` | Foundation, Core Engine & Sync Interceptors | 6 | In Progress (Bootstrap) |
+| `v0.1.0` | Foundation, Core Engine & Sync Interceptors | 6 | Completed |
 | `v0.2.0` | Advanced Rules, Strings, Formatting & Compatibility Bridge | 6 | Planned |
 | `v0.3.0` | Composition, Conditionals, Collections & Polymorphism | 6 | Planned |
 | `v0.4.0` | Async Validation, Localization & Ecosystem | 6 | Planned |
@@ -48,10 +48,10 @@
 - [x] `LessThanOrEqualToValidatorTester.cs`
 
 ### 5. Incremental generator, C# Interceptors, and core diagnostics (`AOTV001`)
-- [~] Static discovery of `AbstractValidator<T>` subclasses and `RuleFor` calls (bootstrap)
-- [~] `GetInterceptableLocation` / `[InterceptsLocation(int version, string data)]` emission (bootstrap)
-- [~] `AOTV001` diagnostic for non-interceptable / unsupported rule expressions (bootstrap)
-- [~] Zero-reflection happy path verified via `GC.GetAllocatedBytesForCurrentThread()`
+- [x] Static discovery of `AbstractValidator<T>` subclasses and `RuleFor` calls
+- [x] `GetInterceptableLocation` / `[InterceptsLocation(int version, string data)]` emission
+- [x] `AOTV001` diagnostic for non-interceptable / unsupported rule expressions
+- [x] Zero-reflection happy path verified via `GC.GetAllocatedBytesForCurrentThread()`
 
 ### 6. Dependency injection registration without reflection
 - [x] `DependencyInjectionExtensions/ServiceCollectionExtensionsTests.cs`
