@@ -5,7 +5,7 @@
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>AotValidation</PackageId>
-    <Description>100% FluentValidation API-compatible validation library powered by Roslyn Incremental Source Generators and C# Interceptors for Native AOT and zero-allocation happy paths.</Description>
+    <Description>FluentValidation API-compatible validation library powered by Roslyn Incremental Source Generators and C# Interceptors for Native AOT and zero-allocation happy paths. Independent project, not affiliated with or endorsed by FluentValidation.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>

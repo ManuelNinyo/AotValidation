@@ -6,7 +6,7 @@
 
 **AotValidation** is an open-source .NET validation library targeting **100% API compatibility with [FluentValidation](https://github.com/FluentValidation/FluentValidation)** (pinned reference: `12.2.0`), powered by **Roslyn Incremental Source Generators** and **C# Interceptors**.
 
-- **Zero changes** to existing validators (plus `AotValidation.FluentValidation` drop-in bridge)
+- **Zero changes** to existing validators (plus `AotValidation.Bridge` drop-in bridge)
 - **Zero reflection** on validation execution
 - **0 bytes allocated** on the happy path (shared valid `ValidationResult`)
 - **Full Native AOT & trimming compatibility** (`net8.0`, `net9.0`, `net10.0`)
@@ -28,7 +28,9 @@ flowchart LR
 
 - **`src/AotValidation`**: Multi-targeted runtime (`net8.0;net9.0;net10.0`), bundles the generator in `analyzers/dotnet/cs/` and `buildTransitive/AotValidation.props` for automatic `<InterceptorsNamespaces>` configuration.
 - **`src/AotValidation.Generator`**: Strict `netstandard2.0` `IIncrementalGenerator` with value-equatable models, modern `GetInterceptableLocation` interception, and `AOTV001` diagnostics for non-interceptable expressions.
-- **`src/AotValidation.FluentValidation`**: Drop-in compatibility bridge for projects migrating from `FluentValidation` namespaces to Native AOT.
+- **`src/AotValidation.FluentValidation`** (NuGet: **`AotValidation.Bridge`**): Optional drop-in compatibility bridge for projects migrating from `FluentValidation` namespaces to Native AOT. Do **not** reference it alongside the official `FluentValidation` package.
+
+> **Disclaimer:** AotValidation is an independent open-source project and is not affiliated with, sponsored by, or endorsed by FluentValidation.
 
 ## Quick Start
 
