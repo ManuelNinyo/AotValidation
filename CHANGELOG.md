@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/ManuelNinyo/AotValidation/compare/v0.2.1...v0.2.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **nuget:** rename bridge package ID to AotValidation.Bridge and add non-affiliation disclaimer ([#33](https://github.com/ManuelNinyo/AotValidation/issues/33)) ([b98618a](https://github.com/ManuelNinyo/AotValidation/commit/b98618a06824ffec11dbe899c2fdeeb8d1884763))
+
 ## [0.2.1](https://github.com/ManuelNinyo/AotValidation/compare/v0.2.0...v0.2.1) (2026-12-24)
 
 
