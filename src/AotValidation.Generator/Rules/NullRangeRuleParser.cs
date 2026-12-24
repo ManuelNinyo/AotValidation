@@ -111,7 +111,7 @@ internal static class NullRangeRuleParser
 
         segments.Reverse();
         var propertyPath = string.Join(".", segments);
-        var valueAccess = "instance." + propertyPath;
+        var valueAccess = "instance." + FormatMemberAccessPath(segments);
         targetInfo = CreateTargetInfo(propertyPath, valueAccess, leafType);
         return true;
     }
@@ -634,8 +634,21 @@ internal static class NullRangeRuleParser
         }
 
         segments.Reverse();
-        propPath = string.Join(".", segments);
+        propPath = FormatMemberAccessPath(segments);
         return true;
+    }
+
+    private static string FormatMemberAccessPath(List<string> segments)
+    {
+        var escaped = new string[segments.Count];
+        for (var i = 0; i < segments.Count; i++)
+        {
+            escaped[i] = SyntaxFacts.GetKeywordKind(segments[i]) != SyntaxKind.None
+                ? "@" + segments[i]
+                : segments[i];
+        }
+
+        return string.Join(".", escaped);
     }
 
     private static bool IsAccessibleFromGeneratedCode(ITypeSymbol type)
