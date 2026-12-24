@@ -4,7 +4,7 @@ namespace AotValidation;
 /// <summary>
 /// Default fluent validation rule extensions compatible with FluentValidation.
 /// </summary>
-public static class DefaultValidatorExtensions
+public static partial class DefaultValidatorExtensions
 {
     /// <summary>
     /// Ensures the property value is not null.
