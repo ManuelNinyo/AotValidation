@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AotValidation/AotValidation.csproj" />
+    <Project Path="src/AotValidation.DependencyInjection/AotValidation.DependencyInjection.csproj" />
     <Project Path="src/AotValidation.Generator/AotValidation.Generator.csproj" />
     <Project Path="src/AotValidation.FluentValidation/AotValidation.FluentValidation.csproj" />
   </Folder>

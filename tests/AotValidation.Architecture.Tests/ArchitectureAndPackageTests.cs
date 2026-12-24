@@ -36,6 +36,19 @@ public sealed class ArchitectureAndPackageTests
     }
 
     [Fact]
+    public void DependencyInjectionLibrary_MustNotDependOnReflectionEmitOrRoslyn()
+    {
+        var assembly = typeof(ServiceCollectionExtensions).Assembly;
+
+        var result = Types.InAssembly(assembly)
+            .ShouldNot()
+            .HaveDependencyOnAny("System.Reflection.Emit", "Microsoft.CodeAnalysis")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, $"Forbidden dependencies found: {string.Join(", ", result.FailingTypeNames ?? [])}");
+    }
+
+    [Fact]
     public async Task PackedNupkg_ContainsGeneratorPropsAllTfmsAndNoRoslynDependencies()
     {
         var repoRoot = FindRepoRoot();

@@ -21,4 +21,13 @@ internal static class DiagnosticDescriptors
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "AotValidation requires a concrete, source-defined AbstractValidator<T> receiver type at the call site to emit a static C# Interceptor.");
+
+    public static readonly DiagnosticDescriptor DynamicDiRegistration = new(
+        id: "AOTV002",
+        title: "Dynamic Dependency Injection validator registration cannot be statically resolved",
+        messageFormat: "Dependency Injection registration '{0}' cannot be statically resolved at compile time and may fail at runtime under Native AOT",
+        category: "AotValidation",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: "AotValidation intercepts ServiceCollectionExtensions.AddValidatorsFrom* calls using statically known assemblies or marker types (such as AddValidatorsFromAssemblyContaining<T>(), typeof(T), typeof(T).Assembly, or Assembly.GetExecutingAssembly()).");
 }

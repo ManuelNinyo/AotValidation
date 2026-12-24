@@ -110,6 +110,9 @@ static AotValidation.Internal.ValidationHelpers.FailsMaximumLength(string? value
 static AotValidation.Internal.ValidationHelpers.FailsMinimumLength(string? value, int minLength) -> bool
 static AotValidation.Internal.ValidationHelpers.IsNullOrWhiteSpace(string? value) -> bool
 static AotValidation.Internal.ValidationHelpers.ToResult(System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>? errors) -> AotValidation.Results.ValidationResult!
+AotValidation.Internal.ValidatorDispatcher
+static AotValidation.Internal.ValidatorDispatcher.Register<TModel, TResult>(System.Type! validatorType, System.Func<TModel, TResult>! validate) -> void
+static AotValidation.Internal.ValidatorDispatcher.TryValidate<TModel, TResult>(System.Type! validatorType, TModel instance, out TResult? result) -> bool
 AotValidation.IRuleBuilder<T, TProperty>
 AotValidation.IRuleBuilderInitial<T, TProperty>
 AotValidation.IRuleBuilderOptions<T, TProperty>
