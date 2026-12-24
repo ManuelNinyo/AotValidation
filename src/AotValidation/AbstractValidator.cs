@@ -29,6 +29,11 @@ public abstract class AbstractValidator<T> : IValidator<T>
     public virtual ValidationResult Validate(T instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
+        if (Internal.ValidatorDispatcher.TryValidate<T, ValidationResult>(GetType(), instance, out var result))
+        {
+            return result;
+        }
+
         throw new InvalidOperationException(
             $"Call to '{GetType().Name}.Validate({typeof(T).Name})' was not intercepted by AotValidation.Generator. " +
             "Ensure AotValidation.Generator is referenced and check for AOTV001 diagnostics.");

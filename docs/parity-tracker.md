@@ -54,7 +54,7 @@
 - [~] Zero-reflection happy path verified via `GC.GetAllocatedBytesForCurrentThread()`
 
 ### 6. Dependency injection registration without reflection
-- [ ] `DependencyInjectionExtensions/ServiceCollectionExtensionsTests.cs`
+- [x] `DependencyInjectionExtensions/ServiceCollectionExtensionsTests.cs`
 
 ---
 
