@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/ManuelNinyo/AotValidation/compare/v0.2.0...v0.2.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **release:** pack README for bridge, drop redundant snupkg push, and sync version from tag ([#31](https://github.com/ManuelNinyo/AotValidation/issues/31)) ([78b98d0](https://github.com/ManuelNinyo/AotValidation/commit/78b98d0ded5eb4d45ed99f7e24f4fef5a306ec54))
+
 ## [0.2.0](https://github.com/ManuelNinyo/AotValidation/compare/v0.1.0...v0.2.0) (2026-12-24)
 
 
