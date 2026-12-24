@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AotValidation/AotValidation.csproj" />
+    <Project Path="src/AotValidation.Generator/AotValidation.Generator.csproj" />
+    <Project Path="src/AotValidation.FluentValidation/AotValidation.FluentValidation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AotValidation.Tests/AotValidation.Tests.csproj" />
+    <Project Path="tests/AotValidation.Generator.Tests/AotValidation.Generator.Tests.csproj" />
+    <Project Path="tests/AotValidation.Architecture.Tests/AotValidation.Architecture.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/AotValidation.Sample.Aot/AotValidation.Sample.Aot.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/AotValidation.Benchmarks/AotValidation.Benchmarks.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,15 @@
+#nullable enable
+FluentValidation.AbstractValidator<T>
+FluentValidation.AbstractValidator<T>.AbstractValidator() -> void
+static FluentValidation.AbstractValidator<T>.RuleFor<TProperty>(System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderInitial<T, TProperty>!
+virtual FluentValidation.AbstractValidator<T>.Validate(T instance) -> FluentValidation.Results.ValidationResult!
+FluentValidation.Results.ValidationFailure
+FluentValidation.Results.ValidationFailure.ValidationFailure() -> void
+FluentValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage) -> void
+FluentValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage, object? attemptedValue) -> void
+FluentValidation.Results.ValidationResult
+FluentValidation.Results.ValidationResult.Errors.get -> System.Collections.Generic.List<FluentValidation.Results.ValidationFailure!>!
+FluentValidation.Results.ValidationResult.IsValid.get -> bool
+static FluentValidation.Results.ValidationResult.Valid.get -> FluentValidation.Results.ValidationResult!
+FluentValidation.Results.ValidationResult.ValidationResult() -> void
+FluentValidation.Results.ValidationResult.ValidationResult(System.Collections.Generic.List<FluentValidation.Results.ValidationFailure!>! failures) -> void

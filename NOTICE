@@ -1,0 +1,35 @@
+AotValidation
+Copyright 2026 AotValidation Contributors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+------------------------------------------------------------------------
+Third-Party Notices
+------------------------------------------------------------------------
+
+1. FluentValidation Reference Test Suite (reference/FluentValidation.Tests/)
+   Repository: https://github.com/FluentValidation/FluentValidation
+   Tag:        12.2.0 (commit SHA: 299ef377bde844af7d28b7aa21786a6853f930e3)
+   License:    Apache License, Version 2.0
+   Copyright:  (c) .NET Foundation and Contributors / Jeremy Skinner
+   Note:       Included solely as a reference test suite for API parity
+               verification. Excluded from solution builds, NuGet packages,
+               formatting, analyzers, and CodeQL scans.
+
+2. Official .NET Agent Skills (.agents/skills/)
+   Repository: https://github.com/dotnet/skills
+   Commit SHA: 33c0c744b09ba5c8c0f73b0ec12cbedbc8806412
+   License:    MIT License
+   Copyright:  (c) .NET Foundation and Contributors
+   Details:    See .agents/skills/SOURCES.md for the exact list of imported
+               skills.

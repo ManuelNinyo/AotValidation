@@ -1,0 +1,23 @@
+name: Bug Report
+description: Report a bug or behavioral discrepancy in AotValidation
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      render: csharp
+    validations:
+      required: true
+  - type: input
+    id: dotnet-version
+    attributes:
+      label: .NET SDK / Runtime & OS
+      placeholder: "e.g. .NET 10.0, linux-x64, Native AOT"

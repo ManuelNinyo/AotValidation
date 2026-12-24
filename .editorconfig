@@ -1,0 +1,77 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{xml,props,targets,csproj,slnx,json,yml,yaml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Exclude reference test suite from formatting & analyzers
+[reference/**]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
+
+# Generated files
+[*.g.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_sort_system_directives_first = true
+csharp_prefer_braces = true:warning
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = true:suggestion
+csharp_using_directive_placement = outside_namespace:warning
+
+# Allow XML docs to be required strictly on public APIs
+dotnet_diagnostic.CS1591.severity = warning
+
+# Test projects: relax some strict rules that are noisy in tests
+[tests/**/*.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.MA0004.severity = none
+dotnet_diagnostic.S3459.severity = none
+dotnet_diagnostic.S1144.severity = none
+dotnet_diagnostic.S2699.severity = none
+dotnet_diagnostic.CS1591.severity = none
+
+# Samples & Benchmarks
+[{samples,benchmarks}/**/*.cs]
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.MA0004.severity = none
+
+# Roslyn analyzer project rules
+[src/AotValidation.Generator/**/*.cs]
+dotnet_diagnostic.RS1035.severity = none
+dotnet_diagnostic.RS2008.severity = none
+dotnet_diagnostic.MA0048.severity = none
+
+# Preserve 100% FluentValidation-compatible public API shapes (List<T>, marker interfaces)
+[src/AotValidation/**/*.cs]
+dotnet_diagnostic.CA1002.severity = none
+dotnet_diagnostic.CA1040.severity = none
+dotnet_diagnostic.CA2227.severity = none
+dotnet_diagnostic.MA0016.severity = none
+dotnet_diagnostic.MA0048.severity = none
+dotnet_diagnostic.S2326.severity = none
+
+[src/AotValidation.FluentValidation/**/*.cs]
+dotnet_diagnostic.CA1002.severity = none
+dotnet_diagnostic.CA1040.severity = none
+dotnet_diagnostic.CA2227.severity = none
+dotnet_diagnostic.MA0016.severity = none
+dotnet_diagnostic.MA0048.severity = none
+dotnet_diagnostic.S2326.severity = none

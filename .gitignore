@@ -1,0 +1,20 @@
+## .NET
+bin/
+obj/
+artifacts/
+TestResults/
+BenchmarkDotNet.Artifacts/
+*.nupkg
+*.snupkg
+*.binlog
+*.user
+*.suo
+*.cache
+.vs/
+.idea/
+.vscode/
+*.received.*
+*.swp
+*~
+.DS_Store
+Thumbs.db

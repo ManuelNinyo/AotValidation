@@ -1,0 +1,57 @@
+#nullable enable
+AotValidation.AbstractValidator<T>
+AotValidation.AbstractValidator<T>.AbstractValidator() -> void
+static AotValidation.AbstractValidator<T>.RuleFor<TProperty>(System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderInitial<T, TProperty>!
+virtual AotValidation.AbstractValidator<T>.Validate(T instance) -> AotValidation.Results.ValidationResult!
+virtual AotValidation.AbstractValidator<T>.ValidateAndThrow(T instance) -> void
+AotValidation.DefaultValidatorExtensions
+static AotValidation.DefaultValidatorExtensions.MaximumLength<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, int maximumLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.DefaultValidatorExtensions.MinimumLength<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, int minimumLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.DefaultValidatorExtensions.NotEmpty<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorExtensions.NotNull<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+AotValidation.Internal.ValidationHelpers
+static AotValidation.Internal.ValidationHelpers.AddFailure(ref System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>? errors, string! propertyName, string! errorMessage, object? attemptedValue) -> void
+static AotValidation.Internal.ValidationHelpers.FailsMaximumLength(string? value, int maxLength) -> bool
+static AotValidation.Internal.ValidationHelpers.FailsMinimumLength(string? value, int minLength) -> bool
+static AotValidation.Internal.ValidationHelpers.IsNullOrWhiteSpace(string? value) -> bool
+static AotValidation.Internal.ValidationHelpers.ToResult(System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>? errors) -> AotValidation.Results.ValidationResult!
+AotValidation.IRuleBuilder<T, TProperty>
+AotValidation.IRuleBuilderInitial<T, TProperty>
+AotValidation.IRuleBuilderOptions<T, TProperty>
+AotValidation.IValidator<T>
+AotValidation.IValidator<T>.Validate(T instance) -> AotValidation.Results.ValidationResult!
+AotValidation.IValidator<T>.ValidateAndThrow(T instance) -> void
+AotValidation.Results.ValidationFailure
+AotValidation.Results.ValidationFailure.AttemptedValue.get -> object?
+AotValidation.Results.ValidationFailure.AttemptedValue.set -> void
+AotValidation.Results.ValidationFailure.ErrorCode.get -> string?
+AotValidation.Results.ValidationFailure.ErrorCode.set -> void
+AotValidation.Results.ValidationFailure.ErrorMessage.get -> string!
+AotValidation.Results.ValidationFailure.ErrorMessage.set -> void
+AotValidation.Results.ValidationFailure.PropertyName.get -> string!
+AotValidation.Results.ValidationFailure.PropertyName.set -> void
+AotValidation.Results.ValidationFailure.Severity.get -> AotValidation.Severity
+AotValidation.Results.ValidationFailure.Severity.set -> void
+override AotValidation.Results.ValidationFailure.ToString() -> string!
+AotValidation.Results.ValidationFailure.ValidationFailure() -> void
+AotValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage) -> void
+AotValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage, object? attemptedValue) -> void
+AotValidation.Results.ValidationResult
+AotValidation.Results.ValidationResult.Errors.get -> System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>!
+AotValidation.Results.ValidationResult.Errors.set -> void
+virtual AotValidation.Results.ValidationResult.IsValid.get -> bool
+override AotValidation.Results.ValidationResult.ToString() -> string!
+AotValidation.Results.ValidationResult.ToString(string! separator) -> string!
+static AotValidation.Results.ValidationResult.Valid.get -> AotValidation.Results.ValidationResult!
+AotValidation.Results.ValidationResult.ValidationResult() -> void
+AotValidation.Results.ValidationResult.ValidationResult(System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>! failures) -> void
+AotValidation.Severity
+AotValidation.Severity.Error = 0 -> AotValidation.Severity
+AotValidation.Severity.Info = 2 -> AotValidation.Severity
+AotValidation.Severity.Warning = 1 -> AotValidation.Severity
+AotValidation.ValidationException
+AotValidation.ValidationException.Errors.get -> System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>!
+AotValidation.ValidationException.ValidationException() -> void
+AotValidation.ValidationException.ValidationException(string! message) -> void
+AotValidation.ValidationException.ValidationException(string! message, System.Exception! innerException) -> void
+AotValidation.ValidationException.ValidationException(System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>! errors) -> void

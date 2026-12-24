@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+set -eu
+
+staged_cs="$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.cs$' | grep -vE '^reference/' || true)"
+
+if [ -z "$staged_cs" ]; then
+  exit 0
+fi
+
+echo "Running dotnet format check on staged C# files..."
+# shellcheck disable=SC2086
+dotnet format --verify-no-changes --no-restore --include $staged_cs

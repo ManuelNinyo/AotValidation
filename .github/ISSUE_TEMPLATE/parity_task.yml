@@ -1,0 +1,25 @@
+name: FluentValidation Parity Task
+description: Track implementation or parity porting from reference/FluentValidation.Tests/
+labels: ["parity"]
+body:
+  - type: input
+    id: category
+    attributes:
+      label: Parity Category
+      placeholder: "e.g. String & Format Validators"
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Reference Test Files Checklist
+      description: Exact files from reference/FluentValidation.Tests/
+      value: |
+        - [ ] `ExampleValidatorTests.cs`
+    validations:
+      required: true
+  - type: textarea
+    id: aot-notes
+    attributes:
+      label: Interceptors / Native AOT Considerations
+      description: Note any diagnostics (AOTVxxx) or static lowering constraints.
