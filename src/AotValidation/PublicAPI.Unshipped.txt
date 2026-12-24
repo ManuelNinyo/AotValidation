@@ -6,10 +6,52 @@ AotValidation.AbstractValidator<T>.RuleFor<TProperty>(System.Linq.Expressions.Ex
 virtual AotValidation.AbstractValidator<T>.Validate(T instance) -> AotValidation.Results.ValidationResult!
 virtual AotValidation.AbstractValidator<T>.ValidateAndThrow(T instance) -> void
 AotValidation.DefaultValidatorExtensions
+static AotValidation.DefaultValidatorExtensions.Empty<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorExtensions.ExactLength<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, int exactLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.DefaultValidatorExtensions.ExactLength<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, int>! exactLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.DefaultValidatorExtensions.ExclusiveBetween<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty from, TProperty to) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.DefaultValidatorExtensions.ExclusiveBetween<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty from, TProperty to, System.Collections.Generic.IComparer<TProperty>! comparer) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.DefaultValidatorExtensions.InclusiveBetween<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty from, TProperty to) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.DefaultValidatorExtensions.InclusiveBetween<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty from, TProperty to, System.Collections.Generic.IComparer<TProperty>! comparer) -> AotValidation.IRuleBuilderOptions<T, TProperty?>!
+static AotValidation.DefaultValidatorExtensions.Length<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, int exactLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.DefaultValidatorExtensions.Length<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, int min, int max) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.DefaultValidatorExtensions.Length<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, int>! exactLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.DefaultValidatorExtensions.Length<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, int>! min, System.Func<T, int>! max) -> AotValidation.IRuleBuilderOptions<T, string?>!
 static AotValidation.DefaultValidatorExtensions.MaximumLength<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, int maximumLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.DefaultValidatorExtensions.MaximumLength<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, int>! maximumLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
 static AotValidation.DefaultValidatorExtensions.MinimumLength<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, int minimumLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.DefaultValidatorExtensions.MinimumLength<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, int>! minimumLength) -> AotValidation.IRuleBuilderOptions<T, string?>!
 static AotValidation.DefaultValidatorExtensions.NotEmpty<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
 static AotValidation.DefaultValidatorExtensions.NotNull<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorExtensions.Null<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+AotValidation.Internal.NullabilityValidationHelpers
+static AotValidation.Internal.NullabilityValidationHelpers.IsDefaultValue<T>(T value) -> bool
+static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyArray<T>(T[]? value) -> bool
+static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyCollection<T>(System.Collections.Generic.ICollection<T>? value) -> bool
+static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyEnumerable<T>(System.Collections.Generic.IEnumerable<T>? value) -> bool
+static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyList<T>(System.Collections.Generic.List<T>? value) -> bool
+static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyNonGenericCollection(System.Collections.ICollection? value) -> bool
+static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyNonGenericEnumerable(System.Collections.IEnumerable? value) -> bool
+static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyObject(object? value) -> bool
+static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyReadOnlyCollection<T>(System.Collections.Generic.IReadOnlyCollection<T>? value) -> bool
+static AotValidation.Internal.NullabilityValidationHelpers.IsNullOrWhiteSpace(string? value) -> bool
+AotValidation.Internal.RangeValidationHelpers
+static AotValidation.Internal.RangeValidationHelpers.FailsExactLength(string? value, int exactLength) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsExclusiveBetween<T>(T value, T from, T to) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsExclusiveBetween<T>(T? value, T from, T to) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsExclusiveBetweenRef<T>(T? value, T! from, T! to) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsExclusiveBetweenRefWithComparer<T>(T? value, T! from, T! to, System.Collections.Generic.IComparer<T!>! comparer) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsExclusiveBetweenWithComparer<T>(T value, T from, T to, System.Collections.Generic.IComparer<T>! comparer) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsExclusiveBetweenWithComparer<T>(T? value, T from, T to, System.Collections.Generic.IComparer<T>! comparer) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsInclusiveBetween<T>(T value, T from, T to) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsInclusiveBetween<T>(T? value, T from, T to) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsInclusiveBetweenRef<T>(T? value, T! from, T! to) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsInclusiveBetweenRefWithComparer<T>(T? value, T! from, T! to, System.Collections.Generic.IComparer<T!>! comparer) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsInclusiveBetweenWithComparer<T>(T value, T from, T to, System.Collections.Generic.IComparer<T>! comparer) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsInclusiveBetweenWithComparer<T>(T? value, T from, T to, System.Collections.Generic.IComparer<T>! comparer) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsLength(string? value, int minLength, int maxLength) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsMaximumLength(string? value, int maxLength) -> bool
+static AotValidation.Internal.RangeValidationHelpers.FailsMinimumLength(string? value, int minLength) -> bool
 AotValidation.Internal.ValidationHelpers
 static AotValidation.Internal.ValidationHelpers.AddFailure(ref System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>? errors, string! propertyName, string! errorMessage, object? attemptedValue) -> void
 static AotValidation.Internal.ValidationHelpers.FailsMaximumLength(string? value, int maxLength) -> bool

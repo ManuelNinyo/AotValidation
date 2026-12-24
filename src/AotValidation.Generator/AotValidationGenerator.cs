@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Text;
 using AotValidation.Generator.Diagnostics;
 using AotValidation.Generator.Models;
+using AotValidation.Generator.Rules;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -76,7 +77,7 @@ public sealed class AotValidationGenerator : IIncrementalGenerator
             {
                 if (statement is ExpressionStatementSyntax exprStmt)
                 {
-                    ExtractRuleChain(exprStmt.Expression, context.SemanticModel, propertyRules, diagnostics, ct);
+                    ExtractRuleChain(exprStmt.Expression, targetType!, context.SemanticModel, propertyRules, diagnostics, ct);
                 }
             }
         }
@@ -127,6 +128,7 @@ public sealed class AotValidationGenerator : IIncrementalGenerator
 
     private static void ExtractRuleChain(
         ExpressionSyntax expression,
+        ITypeSymbol targetType,
         SemanticModel semanticModel,
         List<PropertyRuleModel> propertyRules,
         List<DiagnosticInfo> diagnostics,
@@ -145,8 +147,7 @@ public sealed class AotValidationGenerator : IIncrementalGenerator
         }
 
         var lambdaExpr = rootCall.ArgumentList.Arguments[0].Expression;
-        if (lambdaExpr is not SimpleLambdaExpressionSyntax { Body: MemberAccessExpressionSyntax memberBody } ||
-            semanticModel.GetSymbolInfo(memberBody, ct).Symbol is not IPropertySymbol propSymbol)
+        if (!NullRangeRuleParser.TryParseTargetProperty(lambdaExpr, semanticModel, targetType, ct, out var targetInfo))
         {
             AddDiag(diagnostics, rootCall);
             return;
@@ -155,10 +156,14 @@ public sealed class AotValidationGenerator : IIncrementalGenerator
         var ruleCalls = ParseRuleCalls(calls, semanticModel, diagnostics, ct);
         if (ruleCalls.Count > 0)
         {
-            var isString = propSymbol.Type.SpecialType == SpecialType.System_String;
             propertyRules.Add(new PropertyRuleModel(
-                propSymbol.Name,
-                isString,
+                targetInfo.PropertyName,
+                targetInfo.DisplayName,
+                targetInfo.ValueAccessExpression,
+                targetInfo.TypeKind,
+                targetInfo.TypeFullyQualifiedName,
+                targetInfo.ElementOrUnderlyingTypeName,
+                targetInfo.SupportsDirectComparison,
                 new EquatableArray<RuleCallModel>(ruleCalls.ToArray())));
         }
     }
@@ -214,47 +219,17 @@ public sealed class AotValidationGenerator : IIncrementalGenerator
                 continue;
             }
 
-            switch (ma.Name.Identifier.ValueText)
+            if (NullRangeRuleParser.TryParseRuleCall(call, ma.Name.Identifier.ValueText, semanticModel, ct, out var ruleCall))
             {
-                case "NotNull":
-                    ruleCalls.Add(new RuleCallModel(RuleKind.NotNull, 0));
-                    break;
-                case "NotEmpty":
-                    ruleCalls.Add(new RuleCallModel(RuleKind.NotEmpty, 0));
-                    break;
-                case "MinimumLength" when TryGetIntConstant(call, semanticModel, out var minLen, ct):
-                    ruleCalls.Add(new RuleCallModel(RuleKind.MinimumLength, minLen));
-                    break;
-                case "MaximumLength" when TryGetIntConstant(call, semanticModel, out var maxLen, ct):
-                    ruleCalls.Add(new RuleCallModel(RuleKind.MaximumLength, maxLen));
-                    break;
-                default:
-                    AddDiag(diagnostics, call);
-                    break;
+                ruleCalls.Add(ruleCall!);
+            }
+            else
+            {
+                AddDiag(diagnostics, call);
             }
         }
 
         return ruleCalls;
-    }
-
-    private static bool TryGetIntConstant(
-        InvocationExpressionSyntax call,
-        SemanticModel semanticModel,
-        out int value,
-        CancellationToken ct)
-    {
-        if (call.ArgumentList.Arguments.Count == 1)
-        {
-            var opt = semanticModel.GetConstantValue(call.ArgumentList.Arguments[0].Expression, ct);
-            if (opt.HasValue && opt.Value is int intVal)
-            {
-                value = intVal;
-                return true;
-            }
-        }
-
-        value = 0;
-        return false;
     }
 
     private static void AddDiag(List<DiagnosticInfo> diagnostics, SyntaxNode node)
@@ -421,56 +396,21 @@ public sealed class AotValidationGenerator : IIncrementalGenerator
             ? "global::FluentValidation.Results.ValidationFailure"
             : "global::AotValidation.Results.ValidationFailure";
 
+        var hoistedNames = NullRangeRuleEmitter.EmitHoistedFields(sb, validator);
+
         sb.AppendLine($"        internal static {resultType} Validate_{validator.SafeIdentifier}({validator.TargetTypeFullyQualifiedName} instance)");
         sb.AppendLine("        {");
         sb.AppendLine("            global::System.ArgumentNullException.ThrowIfNull(instance);");
         sb.AppendLine($"            global::System.Collections.Generic.List<{failureType}>? errors = null;");
 
-        foreach (var propRule in validator.PropertyRules)
+        for (var i = 0; i < validator.PropertyRules.Length; i++)
         {
-            foreach (var rule in propRule.Rules)
-            {
-                EmitRuleCheck(sb, propRule, rule, failureType);
-            }
+            NullRangeRuleEmitter.EmitPropertyRule(sb, validator.PropertyRules[i], i, failureType, hoistedNames);
         }
 
         sb.AppendLine($"            return errors is null ? {resultType}.Valid : new {resultType}(errors);");
         sb.AppendLine("        }");
         sb.AppendLine();
-    }
-
-    private static void EmitRuleCheck(StringBuilder sb, PropertyRuleModel propRule, RuleCallModel rule, string failureType)
-    {
-        var (condition, message) = rule.Kind switch
-        {
-            RuleKind.NotNull => (
-                $"instance.{propRule.PropertyName} is null",
-                $"'{propRule.PropertyName}' must not be empty."),
-            RuleKind.NotEmpty when propRule.IsString => (
-                $"global::AotValidation.Internal.ValidationHelpers.IsNullOrWhiteSpace(instance.{propRule.PropertyName})",
-                $"'{propRule.PropertyName}' must not be empty."),
-            RuleKind.NotEmpty => (
-                $"global::System.Collections.Generic.EqualityComparer<object?>.Default.Equals(instance.{propRule.PropertyName}, null)",
-                $"'{propRule.PropertyName}' must not be empty."),
-            RuleKind.MinimumLength => (
-                $"global::AotValidation.Internal.ValidationHelpers.FailsMinimumLength(instance.{propRule.PropertyName}, {rule.Argument})",
-                $"The length of '{propRule.PropertyName}' must be at least {rule.Argument} characters."),
-            RuleKind.MaximumLength => (
-                $"global::AotValidation.Internal.ValidationHelpers.FailsMaximumLength(instance.{propRule.PropertyName}, {rule.Argument})",
-                $"The length of '{propRule.PropertyName}' must be {rule.Argument} characters or fewer."),
-            _ => (string.Empty, string.Empty),
-        };
-
-        if (condition.Length == 0)
-        {
-            return;
-        }
-
-        sb.AppendLine($"            if ({condition})");
-        sb.AppendLine("            {");
-        sb.AppendLine($"                errors ??= new global::System.Collections.Generic.List<{failureType}>(4);");
-        sb.AppendLine($"                errors.Add(new {failureType}(\"{propRule.PropertyName}\", \"{message}\", instance.{propRule.PropertyName}));");
-        sb.AppendLine("            }");
     }
 
     private static string MakeSafeIdentifier(string name)
