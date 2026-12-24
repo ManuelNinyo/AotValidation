@@ -1,7 +1,7 @@
 # AotValidation
 
-[![CI](https://github.com/OWNER/AotValidation/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/AotValidation/actions/workflows/ci.yml)
-[![Security](https://github.com/OWNER/AotValidation/actions/workflows/security.yml/badge.svg)](https://github.com/OWNER/AotValidation/actions/workflows/security.yml)
+[![CI](https://github.com/ManuelNinyo/AotValidation/actions/workflows/ci.yml/badge.svg)](https://github.com/ManuelNinyo/AotValidation/actions/workflows/ci.yml)
+[![Security](https://github.com/ManuelNinyo/AotValidation/actions/workflows/security.yml/badge.svg)](https://github.com/ManuelNinyo/AotValidation/actions/workflows/security.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 **AotValidation** is an open-source .NET validation library targeting **100% API compatibility with [FluentValidation](https://github.com/FluentValidation/FluentValidation)** (pinned reference: `12.2.0`), powered by **Roslyn Incremental Source Generators** and **C# Interceptors**.

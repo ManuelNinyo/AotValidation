@@ -14,8 +14,8 @@
     <Company>AotValidation</Company>
     <Copyright>Copyright 2026 AotValidation Contributors</Copyright>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/OWNER/AotValidation</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/OWNER/AotValidation.git</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/ManuelNinyo/AotValidation</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ManuelNinyo/AotValidation.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>validation;fluentvalidation;aot;native-aot;source-generator;roslyn;interceptors;zero-allocation</PackageTags>
     <VersionPrefix>0.1.0</VersionPrefix>
