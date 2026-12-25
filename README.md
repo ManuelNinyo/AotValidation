@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ManuelNinyo/AotValidation/actions/workflows/ci.yml/badge.svg)](https://github.com/ManuelNinyo/AotValidation/actions/workflows/ci.yml)
 [![Security](https://github.com/ManuelNinyo/AotValidation/actions/workflows/security.yml/badge.svg)](https://github.com/ManuelNinyo/AotValidation/actions/workflows/security.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/ManuelNinyo/AotValidation/blob/main/LICENSE)
 
 **AotValidation** is an open-source .NET validation library targeting **100% API compatibility with [FluentValidation](https://github.com/FluentValidation/FluentValidation)** (pinned reference: `12.2.0`), powered by **Roslyn Incremental Source Generators** and **C# Interceptors**.
 
@@ -11,24 +11,45 @@
 - **0 bytes allocated** on the happy path (shared valid `ValidationResult`)
 - **Full Native AOT & trimming compatibility** (`net8.0`, `net9.0`, `net10.0`)
 
+## Installation
+
+```bash
+dotnet add package AotValidation
+```
+
+The NuGet package automatically bundles the Roslyn source generator (`analyzers/dotnet/cs/`) and MSBuild props (`buildTransitive/AotValidation.props`) to configure `<InterceptorsNamespaces>` with no extra setup.
+
 ## Architecture
 
-```mermaid
-flowchart LR
-  UserCode["User Validators & .Validate(x) Calls"]
-  Gen["AotValidation.Generator (netstandard2.0)"]
-  Interceptors["Generated C# Interceptors ([InterceptsLocation])"]
-  Runtime["AotValidation (net8/9/10, AOT-safe)"]
-
-  UserCode --> Gen
-  Gen --> Interceptors
-  Interceptors --> Runtime
-  UserCode -. "Compile-time interception" .-> Interceptors
+```text
++-----------------------------------+
+|  User Validators & .Validate(x)   |
++-----------------+-----------------+
+                  |
+                  v  (Roslyn build-time analysis)
++-----------------------------------+
+|  AotValidation.Generator          |
+|  (netstandard2.0, incremental)    |
++-----------------+-----------------+
+                  |
+                  v  (emits [InterceptsLocation])
++-----------------------------------+
+|  Generated C# Interceptors        |
+|  (compile-time call redirection)  |
++-----------------+-----------------+
+                  |
+                  v  (zero reflection, 0 B valid path)
++-----------------------------------+
+|  AotValidation Runtime            |
+|  (net8.0 / net9.0 / net10.0 AOT)  |
++-----------------------------------+
 ```
 
 - **`src/AotValidation`**: Multi-targeted runtime (`net8.0;net9.0;net10.0`), bundles the generator in `analyzers/dotnet/cs/` and `buildTransitive/AotValidation.props` for automatic `<InterceptorsNamespaces>` configuration.
 - **`src/AotValidation.Generator`**: Strict `netstandard2.0` `IIncrementalGenerator` with value-equatable models, modern `GetInterceptableLocation` interception, and `AOTV001` diagnostics for non-interceptable expressions.
-- **`src/AotValidation.FluentValidation`**: Drop-in compatibility bridge for projects migrating from `FluentValidation` namespaces to Native AOT.
+- **`src/AotValidation.FluentValidation`**: Optional drop-in compatibility bridge for projects migrating from `FluentValidation` namespaces to Native AOT. Do **not** reference it alongside the official `FluentValidation` package.
+
+> **Disclaimer:** AotValidation is an independent open-source project and is not affiliated with, sponsored by, or endorsed by FluentValidation.
 
 ## Quick Start
 
@@ -67,11 +88,15 @@ dotnet test -c Release
 
 ## Documentation
 
-- [FluentValidation Parity Tracker](docs/parity-tracker.md)
-- [Security & Code Quality Strategy](docs/security-and-quality.md)
-- [Contributing Guide](CONTRIBUTING.md)
-- [Agent Skills Sources](.agents/skills/SOURCES.md)
+| Document | Description |
+| --- | --- |
+| [FluentValidation Parity Tracker](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/parity-tracker.md) | Feature-by-feature parity status against FluentValidation `12.2.0` |
+| [Security & Code Quality Strategy](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/security-and-quality.md) | Analyzers, trimming/AOT checks, and supply-chain security |
+| [Contributing Guide](https://github.com/ManuelNinyo/AotValidation/blob/main/CONTRIBUTING.md) | Branching workflow, Conventional Commits, and PR checklist |
+| [Changelog](https://github.com/ManuelNinyo/AotValidation/blob/main/CHANGELOG.md) | Release history and changes |
+| [Agent Skills Sources](https://github.com/ManuelNinyo/AotValidation/blob/main/.agents/skills/SOURCES.md) | Inventory and licenses of repository AI agent skills |
+| [Source & Issues](https://github.com/ManuelNinyo/AotValidation/issues) | Bug reports, feature requests, and milestone roadmap |
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for third-party attributions.
+Licensed under the [Apache License, Version 2.0](https://github.com/ManuelNinyo/AotValidation/blob/main/LICENSE). See [NOTICE](https://github.com/ManuelNinyo/AotValidation/blob/main/NOTICE) for third-party attributions.
