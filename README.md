@@ -105,6 +105,8 @@ dotnet test -c Release
 
 | Document | Description |
 | --- | --- |
+| [Getting Started & Configuration](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/getting-started.md) | Installation, DI setup, Native AOT config, and `AOTV001`/`AOTV002` diagnostics |
+| [Migrating from FluentValidation](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/migration-from-fluentvalidation.md) | Step-by-step migration guide (direct & `AotValidation.Bridge`), supported APIs, and adjustments |
 | [FluentValidation Parity Tracker](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/parity-tracker.md) | Feature-by-feature parity status against FluentValidation `12.2.0` |
 | [Security & Code Quality Strategy](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/security-and-quality.md) | Analyzers, trimming/AOT checks, and supply-chain security |
 | [Contributing Guide](https://github.com/ManuelNinyo/AotValidation/blob/main/CONTRIBUTING.md) | Branching workflow, Conventional Commits, and PR checklist |
