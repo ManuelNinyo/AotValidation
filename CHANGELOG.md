@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/ManuelNinyo/AotValidation/compare/v0.2.2...v0.3.0) (2026-12-25)
+
+
+### Features
+
+* **m1:** implement core engine, sync rules, interceptors, and reflection-free DI ([#35](https://github.com/ManuelNinyo/AotValidation/issues/35)) ([f660593](https://github.com/ManuelNinyo/AotValidation/commit/f660593161901c6635c69e034f681378b7a33e3a))
+
+## [0.2.2](https://github.com/ManuelNinyo/AotValidation/compare/v0.2.1...v0.2.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **nuget:** rename bridge package ID to AotValidation.Bridge and add non-affiliation disclaimer ([#33](https://github.com/ManuelNinyo/AotValidation/issues/33)) ([b98618a](https://github.com/ManuelNinyo/AotValidation/commit/b98618a06824ffec11dbe899c2fdeeb8d1884763))
+
 ## [0.2.1](https://github.com/ManuelNinyo/AotValidation/compare/v0.2.0...v0.2.1) (2026-12-24)
 
 

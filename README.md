@@ -7,18 +7,18 @@
 
 **AotValidation** is an open-source .NET validation library targeting **100% API compatibility with [FluentValidation](https://github.com/FluentValidation/FluentValidation)** (pinned reference: `12.2.0`), powered by **Roslyn Incremental Source Generators** and **C# Interceptors**.
 
-- **Zero changes** to existing validators (plus `AotValidation.FluentValidation` drop-in bridge)
+- **Zero changes** to existing validators (plus `AotValidation.Bridge` drop-in bridge)
 - **Zero reflection** on validation execution
 - **0 bytes allocated** on the happy path (shared valid `ValidationResult`)
 - **Full Native AOT & trimming compatibility** (`net8.0`, `net9.0`, `net10.0`)
 
 ## Compatibility Status
 
-**Current compatibility with FluentValidation `12.2.0`:** **30.6% (`22 / 72` tracked items verified)** in Milestone 1 (`v0.1.0` / [PR #35](https://github.com/ManuelNinyo/AotValidation/pull/35)), plus `1` bootstrapped item (`AotValidation.FluentValidation` bridge) and `49` planned across upcoming milestones.
+**Current compatibility with FluentValidation `12.2.0`:** **30.6% (`22 / 72` tracked items verified)** in Milestone 1 (`v0.1.0`), plus `1` bootstrapped item (`AotValidation.Bridge`) and `49` planned across upcoming milestones.
 
 | Milestone | Scope | Progress | Status |
 | --- | --- | --- | --- |
-| `v0.1.0` | Core Engine, Sync Rules, Interceptors & Reflection-Free DI | 22 / 22 items (100%) | Completed in PR #35 |
+| `v0.1.0` | Core Engine, Sync Rules, Interceptors & Reflection-Free DI | 22 / 22 items (100%) | Completed |
 | `v0.2.0` | Advanced Rules, Strings, Formatting & Compatibility Bridge | 0 / 22 items (1 bootstrapped) | Planned |
 | `v0.3.0` | Conditionals, Collections, Nested Validators & Polymorphism | 0 / 12 items | Planned |
 | `v0.4.0` | Async Validation, Localization & Ecosystem | 0 / 11 items | Planned |
@@ -62,7 +62,7 @@ The NuGet package automatically bundles the Roslyn source generator (`analyzers/
 
 - **`src/AotValidation`**: Multi-targeted runtime (`net8.0;net9.0;net10.0`), bundles the generator in `analyzers/dotnet/cs/` and `buildTransitive/AotValidation.props` for automatic `<InterceptorsNamespaces>` configuration.
 - **`src/AotValidation.Generator`**: Strict `netstandard2.0` `IIncrementalGenerator` with value-equatable models, modern `GetInterceptableLocation` interception, and `AOTV001` diagnostics for non-interceptable expressions.
-- **`src/AotValidation.FluentValidation`**: Optional drop-in compatibility bridge for projects migrating from `FluentValidation` namespaces to Native AOT. Do **not** reference it alongside the official `FluentValidation` package.
+- **`src/AotValidation.FluentValidation`** (NuGet: **`AotValidation.Bridge`**): Optional drop-in compatibility bridge for projects migrating from `FluentValidation` namespaces to Native AOT. Do **not** reference it alongside the official `FluentValidation` package.
 
 > **Disclaimer:** AotValidation is an independent open-source project and is not affiliated with, sponsored by, or endorsed by FluentValidation.
 
