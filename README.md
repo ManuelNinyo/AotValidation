@@ -3,6 +3,7 @@
 [![CI](https://github.com/ManuelNinyo/AotValidation/actions/workflows/ci.yml/badge.svg)](https://github.com/ManuelNinyo/AotValidation/actions/workflows/ci.yml)
 [![Security](https://github.com/ManuelNinyo/AotValidation/actions/workflows/security.yml/badge.svg)](https://github.com/ManuelNinyo/AotValidation/actions/workflows/security.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/ManuelNinyo/AotValidation/blob/main/LICENSE)
+[![FluentValidation Parity](https://img.shields.io/badge/FluentValidation_12.2.0_Parity-30.6%25_(v0.1.0)-blue.svg)](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/parity-tracker.md)
 
 **AotValidation** is an open-source .NET validation library targeting **100% API compatibility with [FluentValidation](https://github.com/FluentValidation/FluentValidation)** (pinned reference: `12.2.0`), powered by **Roslyn Incremental Source Generators** and **C# Interceptors**.
 
@@ -10,6 +11,20 @@
 - **Zero reflection** on validation execution
 - **0 bytes allocated** on the happy path (shared valid `ValidationResult`)
 - **Full Native AOT & trimming compatibility** (`net8.0`, `net9.0`, `net10.0`)
+
+## Compatibility Status
+
+**Current compatibility with FluentValidation `12.2.0`:** **30.6% (`22 / 72` tracked items verified)** in Milestone 1 (`v0.1.0` / [PR #35](https://github.com/ManuelNinyo/AotValidation/pull/35)), plus `1` bootstrapped item (`AotValidation.FluentValidation` bridge) and `49` planned across upcoming milestones.
+
+| Milestone | Scope | Progress | Status |
+| --- | --- | --- | --- |
+| `v0.1.0` | Core Engine, Sync Rules, Interceptors & Reflection-Free DI | 22 / 22 items (100%) | Completed in PR #35 |
+| `v0.2.0` | Advanced Rules, Strings, Formatting & Compatibility Bridge | 0 / 22 items (1 bootstrapped) | Planned |
+| `v0.3.0` | Conditionals, Collections, Nested Validators & Polymorphism | 0 / 12 items | Planned |
+| `v0.4.0` | Async Validation, Localization & Ecosystem | 0 / 11 items | Planned |
+| `v1.0.0` | Final Audit, Full `AOTVxxx` Catalog, Benchmarks & API Freeze | 0 / 5 items | Planned |
+
+See the full checklist in the [FluentValidation Parity Tracker](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/parity-tracker.md).
 
 ## Installation
 
