@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/ManuelNinyo/AotValidation/compare/v0.3.0...v0.3.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **release:** pack AotValidation.DependencyInjection and refresh NuGet README ([#38](https://github.com/ManuelNinyo/AotValidation/issues/38)) ([875921c](https://github.com/ManuelNinyo/AotValidation/commit/875921c9fbc8b2f3d02e9a4f5761d7c62b374098))
+
 ## [0.3.0](https://github.com/ManuelNinyo/AotValidation/compare/v0.2.2...v0.3.0) (2026-12-25)
 
 
