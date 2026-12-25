@@ -4,9 +4,9 @@
     <IsAotCompatible>true</IsAotCompatible>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <PackageId>AotValidation.FluentValidation</PackageId>
+    <PackageId>AotValidation.Bridge</PackageId>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Description>Drop-in compatibility bridge enabling existing FluentValidation validators to run with zero reflection and Native AOT via AotValidation.</Description>
+    <Description>Optional drop-in compatibility bridge enabling existing FluentValidation-namespace validators to compile with zero reflection and Native AOT via AotValidation. Not affiliated with or endorsed by FluentValidation. Do not reference alongside the official FluentValidation package.</Description>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
 
