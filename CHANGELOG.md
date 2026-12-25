@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/ManuelNinyo/AotValidation/compare/v0.2.2...v0.3.0) (2026-12-25)
+
+
+### Features
+
+* **m1:** implement core engine, sync rules, interceptors, and reflection-free DI ([#35](https://github.com/ManuelNinyo/AotValidation/issues/35)) ([f660593](https://github.com/ManuelNinyo/AotValidation/commit/f660593161901c6635c69e034f681378b7a33e3a))
+
 ## [0.2.2](https://github.com/ManuelNinyo/AotValidation/compare/v0.2.1...v0.2.2) (2026-12-24)
 
 
