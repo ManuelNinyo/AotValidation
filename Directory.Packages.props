@@ -13,6 +13,10 @@
     <PackageVersion Include="PolySharp" Version="1.15.0" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.7.0.110445" />
 
+    <!-- Dependency Injection -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
+
     <!-- Reference / Benchmarks -->
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.14.0" />

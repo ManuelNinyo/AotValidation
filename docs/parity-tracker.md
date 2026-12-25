@@ -12,7 +12,7 @@
 
 | Milestone | Theme | Issues | Status |
 | --- | --- | --- | --- |
-| `v0.1.0` | Foundation, Core Engine & Sync Interceptors | 6 | In Progress (Bootstrap) |
+| `v0.1.0` | Foundation, Core Engine & Sync Interceptors | 6 | Completed |
 | `v0.2.0` | Advanced Rules, Strings, Formatting & Compatibility Bridge | 6 | Planned |
 | `v0.3.0` | Composition, Conditionals, Collections & Polymorphism | 6 | Planned |
 | `v0.4.0` | Async Validation, Localization & Ecosystem | 6 | Planned |
@@ -23,38 +23,38 @@
 ## v0.1.0 — Foundation, Core Engine & Sync Interceptors
 
 ### 1. Core validation contracts and ValidationResult semantics
-- [~] `ValidationResultTests.cs` (bootstrap: `IsValid`, `Errors`, cached valid singleton for 0 B happy path)
-- [ ] `AbstractValidatorTester.cs`
-- [ ] `ValidateAndThrowTester.cs`
+- [x] `ValidationResultTests.cs` (`IsValid`, `Errors`, `RuleSetsExecuted`, `ToString()`, `ToDictionary()`, combining constructor, cached `ValidationResult.Valid` singleton for 0 B happy path, AOT-safe JSON serialization)
+- [x] `AbstractValidatorTester.cs` (core M1 contracts: `AbstractValidator<T>`, `IValidator<T>`, `IValidator.CanValidateInstancesOfType`, `RuleFor`, `Severity`)
+- [x] `ValidateAndThrowTester.cs` (`ValidateAndThrow` semantics and full `ValidationException` constructors & formatting)
 
 ### 2. Nullability and emptiness rules
-- [~] `NotNullTester.cs` (bootstrap: `NotNull`)
-- [ ] `NullTester.cs`
-- [~] `NotEmptyTester.cs` (bootstrap: `NotEmpty` for `string`)
-- [ ] `EmptyTester.cs`
+- [x] `NotNullTester.cs` (`NotNull` across reference types, nullable & non-nullable value types, PascalCase formatting, 0 B happy path)
+- [x] `NullTester.cs` (`Null` across reference types, nullable & non-nullable value types, 0 B happy path)
+- [x] `NotEmptyTester.cs` (`NotEmpty` across strings, value types, nullable value types, arrays, collections, `IEnumerable`, 0 B happy path)
+- [x] `EmptyTester.cs` (`Empty` across strings, value types, nullable value types, arrays, collections, `IEnumerable`, 0 B happy path)
 
 ### 3. Length and range rules
-- [~] `LengthValidatorTests.cs` (bootstrap: `MinimumLength`, `MaximumLength`)
-- [ ] `ExactLengthValidatorTester.cs`
-- [ ] `InclusiveBetweenValidatorTests.cs`
-- [ ] `ExclusiveBetweenValidatorTests.cs`
+- [x] `LengthValidatorTests.cs` (`Length(min, max)`, lambda `Length(min, max)`, `MinimumLength`, `MaximumLength`, 0 B happy path)
+- [x] `ExactLengthValidatorTester.cs` (`Length(exact)`, `ExactLength`, lambda overloads, `ExactLengthValidator` error code, 0 B happy path)
+- [x] `InclusiveBetweenValidatorTests.cs` (`InclusiveBetween` primitives, `IComparable<T>`, strings, nullables, custom `IComparer<T>`, 0 B happy path)
+- [x] `ExclusiveBetweenValidatorTests.cs` (`ExclusiveBetween` primitives, `IComparable<T>`, strings, nullables, custom `IComparer<T>`, 0 B happy path)
 
 ### 4. Equality and comparison rules
-- [ ] `EqualValidatorTests.cs`
-- [ ] `NotEqualValidatorTests.cs`
-- [ ] `GreaterThanValidatorTester.cs`
-- [ ] `GreaterThanOrEqualToValidatorTester.cs`
-- [ ] `LessThanValidatorTester.cs`
-- [ ] `LessThanOrEqualToValidatorTester.cs`
+- [x] `EqualValidatorTests.cs`
+- [x] `NotEqualValidatorTests.cs`
+- [x] `GreaterThanValidatorTester.cs`
+- [x] `GreaterThanOrEqualToValidatorTester.cs`
+- [x] `LessThanValidatorTester.cs`
+- [x] `LessThanOrEqualToValidatorTester.cs`
 
 ### 5. Incremental generator, C# Interceptors, and core diagnostics (`AOTV001`)
-- [~] Static discovery of `AbstractValidator<T>` subclasses and `RuleFor` calls (bootstrap)
-- [~] `GetInterceptableLocation` / `[InterceptsLocation(int version, string data)]` emission (bootstrap)
-- [~] `AOTV001` diagnostic for non-interceptable / unsupported rule expressions (bootstrap)
-- [~] Zero-reflection happy path verified via `GC.GetAllocatedBytesForCurrentThread()`
+- [x] Static discovery of `AbstractValidator<T>` subclasses and `RuleFor` calls
+- [x] `GetInterceptableLocation` / `[InterceptsLocation(int version, string data)]` emission
+- [x] `AOTV001` diagnostic for non-interceptable / unsupported rule expressions
+- [x] Zero-reflection happy path verified via `GC.GetAllocatedBytesForCurrentThread()`
 
 ### 6. Dependency injection registration without reflection
-- [ ] `DependencyInjectionExtensions/ServiceCollectionExtensionsTests.cs`
+- [x] `DependencyInjectionExtensions/ServiceCollectionExtensionsTests.cs`
 
 ---
 

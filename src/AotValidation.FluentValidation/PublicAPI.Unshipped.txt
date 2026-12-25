@@ -1,15 +1,37 @@
 #nullable enable
 FluentValidation.AbstractValidator<T>
 FluentValidation.AbstractValidator<T>.AbstractValidator() -> void
-static FluentValidation.AbstractValidator<T>.RuleFor<TProperty>(System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderInitial<T, TProperty>!
+virtual FluentValidation.AbstractValidator<T>.CanValidateInstancesOfType(System.Type! type) -> bool
+FluentValidation.AbstractValidator<T>.RuleFor<TProperty>(System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderInitial<T, TProperty>!
 virtual FluentValidation.AbstractValidator<T>.Validate(T instance) -> FluentValidation.Results.ValidationResult!
+virtual FluentValidation.AbstractValidator<T>.ValidateAndThrow(T instance) -> void
+FluentValidation.IValidator
+FluentValidation.IValidator.CanValidateInstancesOfType(System.Type! type) -> bool
+FluentValidation.IValidator<T>
+FluentValidation.IValidator<T>.Validate(T instance) -> FluentValidation.Results.ValidationResult!
+FluentValidation.IValidator<T>.ValidateAndThrow(T instance) -> void
 FluentValidation.Results.ValidationFailure
 FluentValidation.Results.ValidationFailure.ValidationFailure() -> void
 FluentValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage) -> void
 FluentValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage, object? attemptedValue) -> void
 FluentValidation.Results.ValidationResult
 FluentValidation.Results.ValidationResult.Errors.get -> System.Collections.Generic.List<FluentValidation.Results.ValidationFailure!>!
-FluentValidation.Results.ValidationResult.IsValid.get -> bool
+FluentValidation.Results.ValidationResult.Errors.set -> void
+virtual FluentValidation.Results.ValidationResult.IsValid.get -> bool
+FluentValidation.Results.ValidationResult.RuleSetsExecuted.get -> string![]?
+FluentValidation.Results.ValidationResult.RuleSetsExecuted.set -> void
+FluentValidation.Results.ValidationResult.ToDictionary() -> System.Collections.Generic.IDictionary<string!, string![]!>!
+override FluentValidation.Results.ValidationResult.ToString() -> string!
+FluentValidation.Results.ValidationResult.ToString(string? separator) -> string!
 static FluentValidation.Results.ValidationResult.Valid.get -> FluentValidation.Results.ValidationResult!
 FluentValidation.Results.ValidationResult.ValidationResult() -> void
-FluentValidation.Results.ValidationResult.ValidationResult(System.Collections.Generic.List<FluentValidation.Results.ValidationFailure!>! failures) -> void
+FluentValidation.Results.ValidationResult.ValidationResult(System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationFailure!>! failures) -> void
+FluentValidation.Results.ValidationResult.ValidationResult(System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationResult!>! otherResults) -> void
+FluentValidation.ValidationException
+FluentValidation.ValidationException.Errors.get -> System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationFailure!>!
+FluentValidation.ValidationException.ValidationException() -> void
+FluentValidation.ValidationException.ValidationException(string! message) -> void
+FluentValidation.ValidationException.ValidationException(string! message, System.Exception! innerException) -> void
+FluentValidation.ValidationException.ValidationException(string! message, System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationFailure!>! errors) -> void
+FluentValidation.ValidationException.ValidationException(string! message, System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationFailure!>! errors, bool appendDefaultMessage) -> void
+FluentValidation.ValidationException.ValidationException(System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationFailure!>! errors) -> void
