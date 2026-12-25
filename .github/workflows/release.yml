@@ -53,6 +53,7 @@ jobs:
           VERSION="${TAG_NAME#v}"
           dotnet pack src/AotValidation/AotValidation.csproj -c Release -p:Version="$VERSION" -o artifacts/nupkgs
           dotnet pack src/AotValidation.FluentValidation/AotValidation.FluentValidation.csproj -c Release -p:Version="$VERSION" -o artifacts/nupkgs
+          dotnet pack src/AotValidation.DependencyInjection/AotValidation.DependencyInjection.csproj -c Release -p:Version="$VERSION" -o artifacts/nupkgs
 
       - name: Login to NuGet.org via Trusted Publishing (OIDC)
         uses: NuGet/login@v1
