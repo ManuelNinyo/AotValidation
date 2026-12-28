@@ -1,8 +1,11 @@
+using System.Text.Json.Serialization;
+
 namespace AotValidation.Results;
 
 /// <summary>
 /// Defines a validation failure.
 /// </summary>
+[JsonConverter(typeof(ValidationFailureJsonConverter))]
 public class ValidationFailure
 {
     /// <summary>

@@ -183,6 +183,11 @@ static AotValidation.NumericEnumRuleExtensions.IsEnumName<T>(this AotValidation.
 static AotValidation.NumericEnumRuleExtensions.IsInEnum<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
 static AotValidation.NumericEnumRuleExtensions.PrecisionScale<T>(this AotValidation.IRuleBuilder<T, decimal>! ruleBuilder, int precision, int scale, bool ignoreTrailingZeros) -> AotValidation.IRuleBuilderOptions<T, decimal>!
 static AotValidation.NumericEnumRuleExtensions.PrecisionScale<T>(this AotValidation.IRuleBuilder<T, decimal?>! ruleBuilder, int precision, int scale, bool ignoreTrailingZeros) -> AotValidation.IRuleBuilderOptions<T, decimal?>!
+AotValidation.Results.AotValidationJsonSerializerContext
+AotValidation.Results.AotValidationJsonSerializerContext.AotValidationJsonSerializerContext() -> void
+AotValidation.Results.AotValidationJsonSerializerContext.AotValidationJsonSerializerContext(System.Text.Json.JsonSerializerOptions! options) -> void
+static AotValidation.Results.AotValidationJsonSerializerContext.Default.get -> AotValidation.Results.AotValidationJsonSerializerContext!
+override AotValidation.Results.AotValidationJsonSerializerContext.GetTypeInfo(System.Type! type) -> System.Text.Json.Serialization.Metadata.JsonTypeInfo?
 AotValidation.Results.ValidationFailure
 AotValidation.Results.ValidationFailure.AttemptedValue.get -> object?
 AotValidation.Results.ValidationFailure.AttemptedValue.set -> void
@@ -202,6 +207,10 @@ override AotValidation.Results.ValidationFailure.ToString() -> string!
 AotValidation.Results.ValidationFailure.ValidationFailure() -> void
 AotValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage) -> void
 AotValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage, object? attemptedValue) -> void
+AotValidation.Results.ValidationFailureJsonConverter
+AotValidation.Results.ValidationFailureJsonConverter.ValidationFailureJsonConverter() -> void
+override AotValidation.Results.ValidationFailureJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> AotValidation.Results.ValidationFailure?
+override AotValidation.Results.ValidationFailureJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, AotValidation.Results.ValidationFailure! value, System.Text.Json.JsonSerializerOptions! options) -> void
 AotValidation.Results.ValidationResult
 AotValidation.Results.ValidationResult.Errors.get -> System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>!
 AotValidation.Results.ValidationResult.Errors.set -> void
@@ -215,6 +224,10 @@ static AotValidation.Results.ValidationResult.Valid.get -> AotValidation.Results
 AotValidation.Results.ValidationResult.ValidationResult() -> void
 AotValidation.Results.ValidationResult.ValidationResult(System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>! failures) -> void
 AotValidation.Results.ValidationResult.ValidationResult(System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationResult!>! otherResults) -> void
+AotValidation.Results.ValidationResultJsonConverter
+AotValidation.Results.ValidationResultJsonConverter.ValidationResultJsonConverter() -> void
+override AotValidation.Results.ValidationResultJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> AotValidation.Results.ValidationResult?
+override AotValidation.Results.ValidationResultJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, AotValidation.Results.ValidationResult! value, System.Text.Json.JsonSerializerOptions! options) -> void
 AotValidation.Severity
 AotValidation.Severity.Error = 0 -> AotValidation.Severity
 AotValidation.Severity.Info = 2 -> AotValidation.Severity
