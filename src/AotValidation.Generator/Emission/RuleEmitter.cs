@@ -131,15 +131,15 @@ internal static class RuleEmitter
             }
             else if (StringFormatRuleEmitter.IsStringFormatRuleKind(rule.Kind))
             {
-                StringFormatRuleEmitter.EmitRuleCheck(sb, validator, propRule, rule, ruleIndex, localName, failureType);
+                StringFormatRuleEmitter.EmitRuleCheck(sb, bodyIndent, validator, propRule, rule, ruleIndex, localName, failureType, cascadeStopStmt);
             }
             else if (NumericEnumRuleEmitter.IsNumericEnumRuleKind(rule.Kind))
             {
-                NumericEnumRuleEmitter.EmitRuleCheck(sb, validator, propRule, rule, ruleIndex, localName, failureType);
+                NumericEnumRuleEmitter.EmitRuleCheck(sb, bodyIndent, validator, propRule, rule, ruleIndex, localName, failureType, cascadeStopStmt);
             }
             else if (PredicateRuleEmitter.IsPredicateRuleKind(rule.Kind))
             {
-                PredicateRuleEmitter.EmitRuleCheck(sb, validator, propRule, rule, ruleIndex, failureType);
+                PredicateRuleEmitter.EmitRuleCheck(sb, bodyIndent, validator, propRule, rule, ruleIndex, failureType, cascadeStopStmt);
             }
             else if (needsLocal)
             {

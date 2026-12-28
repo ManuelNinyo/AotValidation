@@ -194,26 +194,7 @@ internal static class RuleExpressionParser
                 continue;
             }
 
-            RuleCallModel? ruleCall;
-            bool parsed;
-            if (ComparisonRuleParser.IsComparisonRuleMethod(methodName))
-            {
-                parsed = ComparisonRuleParser.TryParse(call, methodName, propertyType, semanticModel, ct, out ruleCall);
-            }
-            else if (StringFormatRuleParser.IsStringFormatRuleMethod(methodName))
-            {
-                parsed = StringFormatRuleParser.TryParse(call, methodName, semanticModel, ct, out ruleCall);
-            }
-            else if (NumericEnumRuleParser.IsNumericEnumRuleMethod(methodName))
-            {
-                parsed = NumericEnumRuleParser.TryParse(call, methodName, propertyType, semanticModel, ct, out ruleCall);
-            }
-            else
-            {
-                parsed = NullRangeRuleParser.TryParseRuleCall(call, methodName, semanticModel, ct, out ruleCall);
-            }
-
-            if (!parsed)
+            if (!TryParseBuiltInRuleCall(call, methodName, propertyType, semanticModel, ct, out var ruleCall))
             {
                 ReportUnsupported(call, diagnostics, ct);
                 continue;
@@ -223,6 +204,32 @@ internal static class RuleExpressionParser
         }
 
         return ruleCalls;
+    }
+
+    private static bool TryParseBuiltInRuleCall(
+        InvocationExpressionSyntax call,
+        string methodName,
+        ITypeSymbol propertyType,
+        SemanticModel semanticModel,
+        CancellationToken ct,
+        out RuleCallModel? ruleCall)
+    {
+        if (ComparisonRuleParser.IsComparisonRuleMethod(methodName))
+        {
+            return ComparisonRuleParser.TryParse(call, methodName, propertyType, semanticModel, ct, out ruleCall);
+        }
+
+        if (StringFormatRuleParser.IsStringFormatRuleMethod(methodName))
+        {
+            return StringFormatRuleParser.TryParse(call, methodName, semanticModel, ct, out ruleCall);
+        }
+
+        if (NumericEnumRuleParser.IsNumericEnumRuleMethod(methodName))
+        {
+            return NumericEnumRuleParser.TryParse(call, methodName, propertyType, semanticModel, ct, out ruleCall);
+        }
+
+        return NullRangeRuleParser.TryParseRuleCall(call, methodName, semanticModel, ct, out ruleCall);
     }
 
     private static bool TryParseRuleOptionCall(

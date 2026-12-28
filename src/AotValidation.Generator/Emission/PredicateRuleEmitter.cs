@@ -17,21 +17,7 @@ internal static class PredicateRuleEmitter
         var emittedAny = false;
         var ruleIndex = 0;
 
-        for (var p = 0; p < validator.PropertyRules.Length; p++)
-        {
-            var propRule = validator.PropertyRules[p];
-            for (var r = 0; r < propRule.Rules.Length; r++)
-            {
-                var rule = propRule.Rules[r];
-                if (rule.Predicate is { InvocationKind: PredicateInvocationKind.GeneratedStaticHelper } pred)
-                {
-                    EmitHelperMethod(sb, validator.SafeIdentifier, rule.Kind, ruleIndex, pred);
-                    emittedAny = true;
-                }
-
-                ruleIndex++;
-            }
-        }
+        EmitStaticHelperMethodsForRules(sb, validator.SafeIdentifier, validator.PropertyRules, ref ruleIndex, ref emittedAny);
 
         if (emittedAny)
         {
@@ -41,11 +27,13 @@ internal static class PredicateRuleEmitter
 
     public static void EmitRuleCheck(
         StringBuilder sb,
+        string indent,
         ValidatorModel validator,
         PropertyRuleModel propRule,
         RuleCallModel rule,
         int ruleIndex,
-        string failureType)
+        string failureType,
+        string? cascadeStopStmt)
     {
         if (rule.Predicate is not { } pred)
         {
@@ -54,11 +42,40 @@ internal static class PredicateRuleEmitter
 
         if (rule.Kind == RuleKind.Must)
         {
-            EmitMustRule(sb, validator, propRule, pred, ruleIndex, failureType);
+            EmitMustRule(sb, indent, validator, propRule, rule, pred, ruleIndex, failureType, cascadeStopStmt);
         }
         else if (rule.Kind == RuleKind.Custom)
         {
-            EmitCustomRule(sb, validator, propRule, pred, ruleIndex, failureType);
+            EmitCustomRule(sb, indent, validator, propRule, pred, ruleIndex, failureType, cascadeStopStmt);
+        }
+    }
+
+    private static void EmitStaticHelperMethodsForRules(
+        StringBuilder sb,
+        string safeValidatorId,
+        EquatableArray<PropertyRuleModel> propertyRules,
+        ref int ruleIndex,
+        ref bool emittedAny)
+    {
+        for (var p = 0; p < propertyRules.Length; p++)
+        {
+            var propRule = propertyRules[p];
+            for (var r = 0; r < propRule.Rules.Length; r++)
+            {
+                var rule = propRule.Rules[r];
+                if (rule.Predicate is { InvocationKind: PredicateInvocationKind.GeneratedStaticHelper } pred)
+                {
+                    EmitHelperMethod(sb, safeValidatorId, rule.Kind, ruleIndex, pred);
+                    emittedAny = true;
+                }
+
+                ruleIndex++;
+            }
+
+            if (propRule.DependentRules.Length > 0)
+            {
+                EmitStaticHelperMethodsForRules(sb, safeValidatorId, propRule.DependentRules, ref ruleIndex, ref emittedAny);
+            }
         }
     }
 
@@ -102,91 +119,130 @@ internal static class PredicateRuleEmitter
 
     private static void EmitMustRule(
         StringBuilder sb,
+        string indent,
         ValidatorModel validator,
         PropertyRuleModel propRule,
+        RuleCallModel rule,
         PredicateRuleModel pred,
         int ruleIndex,
-        string failureType)
+        string failureType,
+        string? cascadeStopStmt)
     {
-        var propNameLiteral = SymbolDisplay.FormatLiteral(propRule.PropertyName, quote: true);
-        var displayNameLiteral = SymbolDisplay.FormatLiteral(propRule.DisplayName, quote: true);
-        var defaultMessageLiteral = SymbolDisplay.FormatLiteral(
-            $"The specified condition was not met for '{propRule.DisplayName}'.",
-            quote: true);
+        var propNameLiteral = SymbolDisplay.FormatLiteral(FailureEmitter.GetEffectivePropertyName(propRule), quote: true);
+        var displayNameExpr = FailureEmitter.GetDisplayNameExpression(validator, propRule, "__prop");
+        var defaultMessageExpr = FailureEmitter.HasStaticDisplayName(propRule, out var staticDisplay)
+            ? SymbolDisplay.FormatLiteral($"The specified condition was not met for '{staticDisplay}'.", quote: true)
+            : $"$\"The specified condition was not met for '{{{displayNameExpr}}}'.\"";
+        var placeholders =
+            $"new global::System.Collections.Generic.Dictionary<string, object?>(3) {{ [\"PropertyName\"] = {displayNameExpr}, [\"PropertyValue\"] = __prop, [\"PropertyPath\"] = {propNameLiteral} }}";
 
-        sb.AppendLine("            {");
-        sb.AppendLine($"                var __prop = {propRule.ValueAccessExpression};");
+        var innerIndent = indent + "    ";
+        var blockIndent = indent + "        ";
+
+        sb.Append(indent).AppendLine("{");
+        sb.Append(innerIndent).AppendLine($"var __prop = {propRule.ValueAccessExpression};");
 
         if (pred.UsesContext)
         {
-            var callee = pred.InvocationKind == PredicateInvocationKind.StaticMethodGroup
-                ? pred.BodyOrMethodExpression
-                : $"__pred_{validator.SafeIdentifier}_{ruleIndex}";
-
-            sb.AppendLine($"                var __ctx = global::AotValidation.Internal.CustomValidationHelpers.RentContext(instance, {propNameLiteral}, {displayNameLiteral});");
-            sb.AppendLine("                bool __passed;");
-            sb.AppendLine("                try");
-            sb.AppendLine("                {");
-            sb.AppendLine($"                    __passed = {callee}(instance, __prop, __ctx);");
-            sb.AppendLine("                }");
-            sb.AppendLine("                finally");
-            sb.AppendLine("                {");
-            EmitContextReturn(sb, validator.IsBridge, failureType, "                    ");
-            sb.AppendLine("                }");
-            sb.AppendLine("                if (!__passed)");
-            sb.AppendLine("                {");
-            EmitPredicateFailure(sb, propNameLiteral, displayNameLiteral, defaultMessageLiteral, failureType, "                    ");
-            sb.AppendLine("                }");
+            EmitMustWithContext(sb, innerIndent, blockIndent, validator, pred, ruleIndex, propNameLiteral, displayNameExpr, failureType);
+            sb.Append(innerIndent).AppendLine("if (!__passed)");
         }
         else
         {
-            var passedExpr = pred.InvocationKind switch
-            {
-                PredicateInvocationKind.InlineExpression => $"({pred.BodyOrMethodExpression})",
-                PredicateInvocationKind.GeneratedStaticHelper => pred.Arity == 1
-                    ? $"__pred_{validator.SafeIdentifier}_{ruleIndex}(__prop)"
-                    : $"__pred_{validator.SafeIdentifier}_{ruleIndex}(instance, __prop)",
-                PredicateInvocationKind.StaticMethodGroup => pred.Arity == 1
-                    ? $"{pred.BodyOrMethodExpression}(__prop)"
-                    : $"{pred.BodyOrMethodExpression}(instance, __prop)",
-                _ => "true",
-            };
-
-            sb.AppendLine($"                if (!{passedExpr})");
-            sb.AppendLine("                {");
-            EmitPredicateFailure(sb, propNameLiteral, displayNameLiteral, defaultMessageLiteral, failureType, "                    ");
-            sb.AppendLine("                }");
+            var passedExpr = FormatMustPassedExpression(validator.SafeIdentifier, pred, ruleIndex);
+            sb.Append(innerIndent).AppendLine($"if (!{passedExpr})");
         }
 
-        sb.AppendLine("            }");
+        sb.Append(innerIndent).AppendLine("{");
+        FailureEmitter.EmitFailure(sb, blockIndent, validator, propRule, rule, "__prop", defaultMessageExpr, "PredicateValidator", failureType, cascadeStopStatement: cascadeStopStmt, placeholderValuesExpr: placeholders);
+        sb.Append(innerIndent).AppendLine("}");
+        sb.Append(indent).AppendLine("}");
+    }
+
+    private static void EmitMustWithContext(
+        StringBuilder sb,
+        string innerIndent,
+        string blockIndent,
+        ValidatorModel validator,
+        PredicateRuleModel pred,
+        int ruleIndex,
+        string propNameLiteral,
+        string displayNameExpr,
+        string failureType)
+    {
+        var callee = pred.InvocationKind == PredicateInvocationKind.StaticMethodGroup
+            ? pred.BodyOrMethodExpression
+            : $"__pred_{validator.SafeIdentifier}_{ruleIndex}";
+
+        sb.Append(innerIndent).AppendLine($"var __ctx = global::AotValidation.Internal.CustomValidationHelpers.RentContext(instance, {propNameLiteral}, {displayNameExpr});");
+        sb.Append(innerIndent).AppendLine("bool __passed;");
+        sb.Append(innerIndent).AppendLine("try");
+        sb.Append(innerIndent).AppendLine("{");
+        sb.Append(blockIndent).AppendLine($"__passed = {callee}(instance, __prop, __ctx);");
+        sb.Append(innerIndent).AppendLine("}");
+        sb.Append(innerIndent).AppendLine("finally");
+        sb.Append(innerIndent).AppendLine("{");
+        EmitContextReturn(sb, validator.IsBridge, failureType, blockIndent);
+        sb.Append(innerIndent).AppendLine("}");
+    }
+
+    private static string FormatMustPassedExpression(string safeValidatorId, PredicateRuleModel pred, int ruleIndex)
+    {
+        return pred.InvocationKind switch
+        {
+            PredicateInvocationKind.InlineExpression => $"({pred.BodyOrMethodExpression})",
+            PredicateInvocationKind.GeneratedStaticHelper => pred.Arity == 1
+                ? $"__pred_{safeValidatorId}_{ruleIndex}(__prop)"
+                : $"__pred_{safeValidatorId}_{ruleIndex}(instance, __prop)",
+            PredicateInvocationKind.StaticMethodGroup => pred.Arity == 1
+                ? $"{pred.BodyOrMethodExpression}(__prop)"
+                : $"{pred.BodyOrMethodExpression}(instance, __prop)",
+            _ => "true",
+        };
     }
 
     private static void EmitCustomRule(
         StringBuilder sb,
+        string indent,
         ValidatorModel validator,
         PropertyRuleModel propRule,
         PredicateRuleModel pred,
         int ruleIndex,
-        string failureType)
+        string failureType,
+        string? cascadeStopStmt)
     {
-        var propNameLiteral = SymbolDisplay.FormatLiteral(propRule.PropertyName, quote: true);
-        var displayNameLiteral = SymbolDisplay.FormatLiteral(propRule.DisplayName, quote: true);
+        var effectivePropName = FailureEmitter.GetEffectivePropertyName(propRule);
+        var propNameLiteral = SymbolDisplay.FormatLiteral(effectivePropName, quote: true);
+        var displayNameExpr = FailureEmitter.GetDisplayNameExpression(validator, propRule, "__prop");
         var callee = pred.InvocationKind == PredicateInvocationKind.StaticMethodGroup
             ? pred.BodyOrMethodExpression
             : $"__custom_{validator.SafeIdentifier}_{ruleIndex}";
 
-        sb.AppendLine("            {");
-        sb.AppendLine($"                var __prop = {propRule.ValueAccessExpression};");
-        sb.AppendLine($"                var __ctx = global::AotValidation.Internal.CustomValidationHelpers.RentContext(instance, {propNameLiteral}, {displayNameLiteral});");
-        sb.AppendLine("                try");
-        sb.AppendLine("                {");
-        sb.AppendLine($"                    {callee}(__prop, __ctx);");
-        sb.AppendLine("                }");
-        sb.AppendLine("                finally");
-        sb.AppendLine("                {");
-        EmitContextReturn(sb, validator.IsBridge, failureType, "                    ");
-        sb.AppendLine("                }");
-        sb.AppendLine("            }");
+        var innerIndent = indent + "    ";
+        var blockIndent = indent + "        ";
+
+        sb.Append(indent).AppendLine("{");
+        if (!string.IsNullOrEmpty(cascadeStopStmt))
+        {
+            sb.Append(innerIndent).AppendLine("var __customBefore = errors?.Count ?? 0;");
+        }
+
+        sb.Append(innerIndent).AppendLine($"var __prop = {propRule.ValueAccessExpression};");
+        sb.Append(innerIndent).AppendLine($"var __ctx = global::AotValidation.Internal.CustomValidationHelpers.RentContext(instance, {propNameLiteral}, {displayNameExpr});");
+        sb.Append(innerIndent).AppendLine("try");
+        sb.Append(innerIndent).AppendLine("{");
+        sb.Append(blockIndent).AppendLine($"{callee}(__prop, __ctx);");
+        sb.Append(innerIndent).AppendLine("}");
+        sb.Append(innerIndent).AppendLine("finally");
+        sb.Append(innerIndent).AppendLine("{");
+        EmitContextReturn(sb, validator.IsBridge, failureType, blockIndent);
+        sb.Append(innerIndent).AppendLine("}");
+        if (!string.IsNullOrEmpty(cascadeStopStmt))
+        {
+            sb.Append(innerIndent).AppendLine($"if ((errors?.Count ?? 0) > __customBefore) {{ {cascadeStopStmt} }}");
+        }
+
+        sb.Append(indent).AppendLine("}");
     }
 
     private static void EmitContextReturn(
@@ -208,29 +264,8 @@ internal static class PredicateRuleEmitter
         sb.AppendLine($"{indent}    for (var __i = 0; __i < __ctxErrors.Count; __i++)");
         sb.AppendLine($"{indent}    {{");
         sb.AppendLine($"{indent}        var __f = __ctxErrors[__i];");
-        sb.AppendLine($"{indent}        errors.Add(new {failureType}(__f.PropertyName, __f.ErrorMessage, __f.AttemptedValue) {{ ErrorCode = __f.ErrorCode, CustomState = __f.CustomState, Severity = __f.Severity, FormattedMessagePlaceholderValues = __f.FormattedMessagePlaceholderValues }});");
+        sb.AppendLine($"{indent}        errors.Add(new {failureType}(__f.PropertyName, __f.ErrorMessage, __f.AttemptedValue) {{ ErrorCode = __f.ErrorCode, CustomState = __f.CustomState, Severity = (global::FluentValidation.Severity)(int)__f.Severity, FormattedMessagePlaceholderValues = __f.FormattedMessagePlaceholderValues }});");
         sb.AppendLine($"{indent}    }}");
         sb.AppendLine($"{indent}}}");
-    }
-
-    private static void EmitPredicateFailure(
-        StringBuilder sb,
-        string propNameLiteral,
-        string displayNameLiteral,
-        string defaultMessageLiteral,
-        string failureType,
-        string indent)
-    {
-        sb.AppendLine($"{indent}errors ??= new global::System.Collections.Generic.List<{failureType}>(4);");
-        sb.AppendLine($"{indent}errors.Add(new {failureType}({propNameLiteral}, {defaultMessageLiteral}, __prop)");
-        sb.AppendLine($"{indent}{{");
-        sb.AppendLine($"{indent}    ErrorCode = \"PredicateValidator\",");
-        sb.AppendLine($"{indent}    FormattedMessagePlaceholderValues = new global::System.Collections.Generic.Dictionary<string, object?>(3)");
-        sb.AppendLine($"{indent}    {{");
-        sb.AppendLine($"{indent}        [\"PropertyName\"] = {displayNameLiteral},");
-        sb.AppendLine($"{indent}        [\"PropertyValue\"] = __prop,");
-        sb.AppendLine($"{indent}        [\"PropertyPath\"] = {propNameLiteral},");
-        sb.AppendLine($"{indent}    }},");
-        sb.AppendLine($"{indent}}});");
     }
 }

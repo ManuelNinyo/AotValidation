@@ -76,7 +76,8 @@ internal static class FailureEmitter
         string defaultErrorCode,
         string failureType,
         string? extraFormatArgs = null,
-        string? cascadeStopStatement = null)
+        string? cascadeStopStatement = null,
+        string? placeholderValuesExpr = null)
     {
         var effectivePropName = GetEffectivePropertyName(propRule);
         var propNameLiteral = SymbolDisplay.FormatLiteral(effectivePropName, quote: true);
@@ -94,6 +95,11 @@ internal static class FailureEmitter
         if (stateExpr is not null)
         {
             initializer.Append(", CustomState = ").Append(stateExpr);
+        }
+
+        if (placeholderValuesExpr is not null)
+        {
+            initializer.Append(", FormattedMessagePlaceholderValues = ").Append(placeholderValuesExpr);
         }
 
         var createExpr = $"new {failureType}({propNameLiteral}, {messageExpr}, {valueExpr}) {{ {initializer} }}";
@@ -164,17 +170,23 @@ internal static class FailureEmitter
         string valueExpr)
     {
         var customSeverity = rule.Options?.CustomSeverity;
+        string rawExpr;
         if (customSeverity is null)
         {
-            return "global::AotValidation.ValidatorOptions.Global.Severity";
+            rawExpr = "global::AotValidation.ValidatorOptions.Global.Severity";
         }
-
-        if (customSeverity.Kind == OptionExpressionKind.ConstantSeverity)
+        else if (customSeverity.Kind == OptionExpressionKind.ConstantSeverity)
         {
-            return customSeverity.Code;
+            rawExpr = customSeverity.Code;
+        }
+        else
+        {
+            rawExpr = EmitLambdaValueExpression(validator, propRule, customSeverity, valueExpr);
         }
 
-        return EmitLambdaValueExpression(validator, propRule, customSeverity, valueExpr);
+        return validator.IsBridge
+            ? $"(global::FluentValidation.Severity)(int)({rawExpr})"
+            : rawExpr;
     }
 
     private static string? BuildStateExpression(

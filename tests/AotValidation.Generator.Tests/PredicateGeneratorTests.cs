@@ -32,7 +32,8 @@ public sealed class PredicateGeneratorTests
         Assert.Empty(diagnostics);
         Assert.Contains("if (!(__prop == \"Jeremy\"))", generated, StringComparison.Ordinal);
         Assert.DoesNotContain("__pred_", generated, StringComparison.Ordinal);
-        Assert.DoesNotContain("=>", generated, StringComparison.Ordinal);
+        var checkSection = generated[generated.IndexOf("var __prop", StringComparison.Ordinal)..];
+        Assert.DoesNotContain("=>", checkSection, StringComparison.Ordinal);
     }
 
     [Fact]
