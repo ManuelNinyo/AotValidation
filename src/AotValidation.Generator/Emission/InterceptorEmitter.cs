@@ -96,7 +96,7 @@ internal static class InterceptorEmitter
             return new List<ValidatorModel>();
         }
 
-        var grouped = new Dictionary<string, (ValidatorModel BaseModel, List<PropertyRuleModel> Rules)>(StringComparer.Ordinal);
+        var grouped = new Dictionary<string, (ValidatorModel BaseModel, List<PropertyRuleModel> Rules, CascadeModeKind ClassCascade, CascadeModeKind RuleCascade)>(StringComparer.Ordinal);
         foreach (var model in validators.Select(static extraction => extraction.Model))
         {
             if (!grouped.TryGetValue(model.FullyQualifiedName, out var entry))
@@ -107,7 +107,7 @@ internal static class InterceptorEmitter
                     rules.Add(rule);
                 }
 
-                grouped[model.FullyQualifiedName] = (model, rules);
+                grouped[model.FullyQualifiedName] = (model, rules, model.ClassLevelCascadeMode, model.RuleLevelCascadeMode);
             }
             else
             {
@@ -115,6 +115,15 @@ internal static class InterceptorEmitter
                 {
                     entry.Rules.Add(rule);
                 }
+
+                var classCascade = model.ClassLevelCascadeMode != CascadeModeKind.Unspecified
+                    ? model.ClassLevelCascadeMode
+                    : entry.ClassCascade;
+                var ruleCascade = model.RuleLevelCascadeMode != CascadeModeKind.Unspecified
+                    ? model.RuleLevelCascadeMode
+                    : entry.RuleCascade;
+
+                grouped[model.FullyQualifiedName] = (entry.BaseModel, entry.Rules, classCascade, ruleCascade);
             }
         }
 
@@ -125,7 +134,7 @@ internal static class InterceptorEmitter
         var result = new List<ValidatorModel>(sortedNames.Count);
         foreach (var fqn in sortedNames)
         {
-            var (baseModel, rules) = grouped[fqn];
+            var (baseModel, rules, classCascade, ruleCascade) = grouped[fqn];
             var safeId = EnsureUniqueIdentifier(baseModel.SafeIdentifier, usedSafeIds);
             result.Add(baseModel with
             {
@@ -133,6 +142,8 @@ internal static class InterceptorEmitter
                 PropertyRules = rules.Count == 0
                     ? EquatableArray<PropertyRuleModel>.Empty
                     : new EquatableArray<PropertyRuleModel>(rules.ToArray()),
+                ClassLevelCascadeMode = classCascade,
+                RuleLevelCascadeMode = ruleCascade,
             });
         }
 
@@ -247,21 +258,59 @@ internal static class InterceptorEmitter
             : "global::AotValidation.Results.ValidationFailure";
 
         var hoistedNames = RuleEmitter.EmitHoistedFields(sb, validator);
+        var hasRuntimeCascadeParams = !validator.IsBridge;
 
-        sb.AppendLine($"        internal static {resultType} Validate_{validator.SafeIdentifier}({validator.TargetTypeFullyQualifiedName} instance)");
+        if (hasRuntimeCascadeParams)
+        {
+            var defaultClassCascade = FormatDefaultCascadeExpr(validator.ClassLevelCascadeMode, isClassLevel: true);
+            var defaultRuleCascade = FormatDefaultCascadeExpr(validator.RuleLevelCascadeMode, isClassLevel: false);
+
+            sb.AppendLine($"        internal static {resultType} Validate_{validator.SafeIdentifier}({validator.TargetTypeFullyQualifiedName} instance)");
+            sb.AppendLine($"            => Validate_{validator.SafeIdentifier}(instance, {defaultClassCascade}, {defaultRuleCascade});");
+            sb.AppendLine();
+            sb.AppendLine($"        internal static {resultType} Validate_{validator.SafeIdentifier}(");
+            sb.AppendLine($"            {validator.TargetTypeFullyQualifiedName} instance,");
+            sb.AppendLine("            global::AotValidation.CascadeMode __classCascade,");
+            sb.AppendLine("            global::AotValidation.CascadeMode __ruleCascade)");
+        }
+        else
+        {
+            sb.AppendLine($"        internal static {resultType} Validate_{validator.SafeIdentifier}({validator.TargetTypeFullyQualifiedName} instance)");
+        }
+
         sb.AppendLine("        {");
         sb.AppendLine("            global::System.ArgumentNullException.ThrowIfNull(instance);");
         sb.AppendLine($"            global::System.Collections.Generic.List<{failureType}>? errors = null;");
 
+        var propertyIndex = 0;
         var ruleIndex = 0;
-        for (var i = 0; i < validator.PropertyRules.Length; i++)
-        {
-            RuleEmitter.EmitPropertyRule(sb, validator, validator.PropertyRules[i], i, ref ruleIndex, failureType, hoistedNames);
-        }
+        RuleEmitter.EmitPropertyRuleList(
+            sb,
+            "            ",
+            validator,
+            validator.PropertyRules,
+            ref propertyIndex,
+            ref ruleIndex,
+            resultType,
+            failureType,
+            hoistedNames,
+            hasRuntimeCascadeParams);
 
         sb.AppendLine($"            return errors is null ? {resultType}.Valid : new {resultType}(errors);");
         sb.AppendLine("        }");
         sb.AppendLine();
+    }
+
+    private static string FormatDefaultCascadeExpr(CascadeModeKind kind, bool isClassLevel)
+    {
+        return kind switch
+        {
+            CascadeModeKind.Continue => "global::AotValidation.CascadeMode.Continue",
+            CascadeModeKind.Stop => "global::AotValidation.CascadeMode.Stop",
+            _ => isClassLevel
+                ? "global::AotValidation.ValidatorOptions.Global.DefaultClassLevelCascadeMode"
+                : "global::AotValidation.ValidatorOptions.Global.DefaultRuleLevelCascadeMode",
+        };
     }
 
     private static void EmitValidateAndThrowMethod(StringBuilder sb, ValidatorModel validator)
@@ -269,6 +318,33 @@ internal static class InterceptorEmitter
         var exceptionType = validator.IsBridge
             ? "global::FluentValidation.ValidationException"
             : "global::AotValidation.ValidationException";
+
+        if (!validator.IsBridge)
+        {
+            sb.AppendLine($"        internal static void ValidateAndThrow_{validator.SafeIdentifier}({validator.TargetTypeFullyQualifiedName} instance)");
+            sb.AppendLine("        {");
+            sb.AppendLine($"            var result = Validate_{validator.SafeIdentifier}(instance);");
+            sb.AppendLine("            if (!result.IsValid)");
+            sb.AppendLine("            {");
+            sb.AppendLine($"                throw new {exceptionType}(result.Errors);");
+            sb.AppendLine("            }");
+            sb.AppendLine("        }");
+            sb.AppendLine();
+
+            sb.AppendLine($"        internal static void ValidateAndThrow_{validator.SafeIdentifier}(");
+            sb.AppendLine($"            {validator.TargetTypeFullyQualifiedName} instance,");
+            sb.AppendLine("            global::AotValidation.CascadeMode __classCascade,");
+            sb.AppendLine("            global::AotValidation.CascadeMode __ruleCascade)");
+            sb.AppendLine("        {");
+            sb.AppendLine($"            var result = Validate_{validator.SafeIdentifier}(instance, __classCascade, __ruleCascade);");
+            sb.AppendLine("            if (!result.IsValid)");
+            sb.AppendLine("            {");
+            sb.AppendLine($"                throw new {exceptionType}(result.Errors);");
+            sb.AppendLine("            }");
+            sb.AppendLine("        }");
+            sb.AppendLine();
+            return;
+        }
 
         sb.AppendLine($"        internal static void ValidateAndThrow_{validator.SafeIdentifier}({validator.TargetTypeFullyQualifiedName} instance)");
         sb.AppendLine("        {");
@@ -302,7 +378,14 @@ internal static class InterceptorEmitter
                 sb.AppendLine($"        internal static void Intercept_ValidateAndThrow_{validator.SafeIdentifier}_{siteIndex}(");
                 sb.AppendLine($"            this {site.DeclaringReceiverTypeFullyQualifiedName} validator,");
                 sb.AppendLine($"            {site.TargetTypeFullyQualifiedName} instance)");
-                sb.AppendLine($"            => ValidateAndThrow_{validator.SafeIdentifier}(instance);");
+                if (!validator.IsBridge)
+                {
+                    sb.AppendLine($"            => ValidateAndThrow_{validator.SafeIdentifier}(instance, validator.ClassLevelCascadeMode, validator.RuleLevelCascadeMode);");
+                }
+                else
+                {
+                    sb.AppendLine($"            => ValidateAndThrow_{validator.SafeIdentifier}(instance);");
+                }
             }
             else
             {
@@ -313,7 +396,14 @@ internal static class InterceptorEmitter
                 sb.AppendLine($"        internal static {returnType} Intercept_{validator.SafeIdentifier}_{siteIndex}(");
                 sb.AppendLine($"            this {site.DeclaringReceiverTypeFullyQualifiedName} validator,");
                 sb.AppendLine($"            {site.TargetTypeFullyQualifiedName} instance)");
-                sb.AppendLine($"            => Validate_{validator.SafeIdentifier}(instance);");
+                if (!validator.IsBridge)
+                {
+                    sb.AppendLine($"            => Validate_{validator.SafeIdentifier}(instance, validator.ClassLevelCascadeMode, validator.RuleLevelCascadeMode);");
+                }
+                else
+                {
+                    sb.AppendLine($"            => Validate_{validator.SafeIdentifier}(instance);");
+                }
             }
 
             sb.AppendLine();

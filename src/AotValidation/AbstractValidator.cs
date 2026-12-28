@@ -10,6 +10,27 @@ namespace AotValidation;
 /// <typeparam name="T">The type of the object being validated.</typeparam>
 public abstract class AbstractValidator<T> : IValidator<T>
 {
+    private CascadeMode? _classLevelCascadeMode;
+    private CascadeMode? _ruleLevelCascadeMode;
+
+    /// <summary>
+    /// Sets the cascade mode for all rules within this validator.
+    /// </summary>
+    public CascadeMode ClassLevelCascadeMode
+    {
+        get => _classLevelCascadeMode ?? ValidatorOptions.Global.DefaultClassLevelCascadeMode;
+        set => _classLevelCascadeMode = value;
+    }
+
+    /// <summary>
+    /// Sets the default cascade mode for validators within each rule.
+    /// </summary>
+    public CascadeMode RuleLevelCascadeMode
+    {
+        get => _ruleLevelCascadeMode ?? ValidatorOptions.Global.DefaultRuleLevelCascadeMode;
+        set => _ruleLevelCascadeMode = value;
+    }
+
     /// <summary>
     /// Defines a validation rule for a specific property.
     /// </summary>

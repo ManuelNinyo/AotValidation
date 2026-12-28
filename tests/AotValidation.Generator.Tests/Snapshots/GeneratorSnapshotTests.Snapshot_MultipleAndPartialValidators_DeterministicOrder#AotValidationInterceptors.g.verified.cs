@@ -18,33 +18,46 @@ namespace AotValidation.Generated
     internal static class AotValidationInterceptors
     {
         internal static global::AotValidation.Results.ValidationResult Validate_Demo_AlphaValidator(global::Demo.Item instance)
+            => Validate_Demo_AlphaValidator(instance, global::AotValidation.ValidatorOptions.Global.DefaultClassLevelCascadeMode, global::AotValidation.ValidatorOptions.Global.DefaultRuleLevelCascadeMode);
+
+        internal static global::AotValidation.Results.ValidationResult Validate_Demo_AlphaValidator(
+            global::Demo.Item instance,
+            global::AotValidation.CascadeMode __classCascade,
+            global::AotValidation.CascadeMode __ruleCascade)
         {
             global::System.ArgumentNullException.ThrowIfNull(instance);
             global::System.Collections.Generic.List<global::AotValidation.Results.ValidationFailure>? errors = null;
             var __val_0 = instance.Sku;
             if (global::AotValidation.Internal.RangeValidationHelpers.FailsMinimumLength(__val_0, 4))
             {
-                errors ??= new global::System.Collections.Generic.List<global::AotValidation.Results.ValidationFailure>(4);
-                errors.Add(new global::AotValidation.Results.ValidationFailure("Sku", $"The length of 'Sku' must be at least {4} characters. You entered {__val_0!.Length} characters.", __val_0) { ErrorCode = "MinimumLengthValidator" });
+                global::AotValidation.Internal.ValidationHelpers.RecordFailure(ref errors, new global::AotValidation.Results.ValidationFailure("Sku", $"The length of 'Sku' must be at least {4} characters. You entered {__val_0!.Length} characters.", __val_0) { ErrorCode = "MinimumLengthValidator", Severity = global::AotValidation.ValidatorOptions.Global.Severity }, __val_0);
             }
             return errors is null ? global::AotValidation.Results.ValidationResult.Valid : new global::AotValidation.Results.ValidationResult(errors);
         }
 
         internal static global::AotValidation.Results.ValidationResult Validate_Demo_ZebraValidator(global::Demo.Item instance)
+            => Validate_Demo_ZebraValidator(instance, global::AotValidation.ValidatorOptions.Global.DefaultClassLevelCascadeMode, global::AotValidation.ValidatorOptions.Global.DefaultRuleLevelCascadeMode);
+
+        internal static global::AotValidation.Results.ValidationResult Validate_Demo_ZebraValidator(
+            global::Demo.Item instance,
+            global::AotValidation.CascadeMode __classCascade,
+            global::AotValidation.CascadeMode __ruleCascade)
         {
             global::System.ArgumentNullException.ThrowIfNull(instance);
             global::System.Collections.Generic.List<global::AotValidation.Results.ValidationFailure>? errors = null;
             var __val_0 = instance.Name;
             if (__val_0 is null)
             {
-                errors ??= new global::System.Collections.Generic.List<global::AotValidation.Results.ValidationFailure>(4);
-                errors.Add(new global::AotValidation.Results.ValidationFailure("Name", "'Name' must not be empty.", __val_0) { ErrorCode = "NotNullValidator" });
+                global::AotValidation.Internal.ValidationHelpers.RecordFailure(ref errors, new global::AotValidation.Results.ValidationFailure("Name", "'Name' must not be empty.", __val_0) { ErrorCode = "NotNullValidator", Severity = global::AotValidation.ValidatorOptions.Global.Severity }, __val_0);
+            }
+            if (errors is not null && __classCascade == global::AotValidation.CascadeMode.Stop)
+            {
+                return new global::AotValidation.Results.ValidationResult(errors);
             }
             var __val_1 = instance.Sku;
             if (global::AotValidation.Internal.NullabilityValidationHelpers.IsNullOrWhiteSpace(__val_1))
             {
-                errors ??= new global::System.Collections.Generic.List<global::AotValidation.Results.ValidationFailure>(4);
-                errors.Add(new global::AotValidation.Results.ValidationFailure("Sku", "'Sku' must not be empty.", __val_1) { ErrorCode = "NotEmptyValidator" });
+                global::AotValidation.Internal.ValidationHelpers.RecordFailure(ref errors, new global::AotValidation.Results.ValidationFailure("Sku", "'Sku' must not be empty.", __val_1) { ErrorCode = "NotEmptyValidator", Severity = global::AotValidation.ValidatorOptions.Global.Severity }, __val_1);
             }
             return errors is null ? global::AotValidation.Results.ValidationResult.Valid : new global::AotValidation.Results.ValidationResult(errors);
         }
@@ -53,13 +66,13 @@ namespace AotValidation.Generated
         internal static global::AotValidation.Results.ValidationResult Intercept_Demo_AlphaValidator_0(
             this global::AotValidation.AbstractValidator<global::Demo.Item> validator,
             global::Demo.Item instance)
-            => Validate_Demo_AlphaValidator(instance);
+            => Validate_Demo_AlphaValidator(instance, validator.ClassLevelCascadeMode, validator.RuleLevelCascadeMode);
 
         [global::System.Runtime.CompilerServices.InterceptsLocationAttribute(1, "<intercept-data>")]
         internal static global::AotValidation.Results.ValidationResult Intercept_Demo_ZebraValidator_1(
             this global::AotValidation.AbstractValidator<global::Demo.Item> validator,
             global::Demo.Item instance)
-            => Validate_Demo_ZebraValidator(instance);
+            => Validate_Demo_ZebraValidator(instance, validator.ClassLevelCascadeMode, validator.RuleLevelCascadeMode);
 
     }
 }

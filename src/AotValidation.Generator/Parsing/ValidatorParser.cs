@@ -28,7 +28,18 @@ internal static class ValidatorParser
 
         var propertyRules = new List<PropertyRuleModel>();
         var diagnostics = new List<DiagnosticInfo>();
-        ExtractConstructorRules(classDecl, context.SemanticModel, targetType!, propertyRules, diagnostics, ct);
+        var classLevelCascadeMode = CascadeModeKind.Unspecified;
+        var ruleLevelCascadeMode = CascadeModeKind.Unspecified;
+
+        ExtractConstructorRules(
+            classDecl,
+            context.SemanticModel,
+            targetType!,
+            propertyRules,
+            diagnostics,
+            ref classLevelCascadeMode,
+            ref ruleLevelCascadeMode,
+            ct);
 
         var model = new ValidatorModel(
             FullyQualifiedName: classSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
@@ -37,7 +48,9 @@ internal static class ValidatorParser
             IsBridge: isBridge,
             PropertyRules: propertyRules.Count == 0
                 ? EquatableArray<PropertyRuleModel>.Empty
-                : new EquatableArray<PropertyRuleModel>(propertyRules.ToArray()));
+                : new EquatableArray<PropertyRuleModel>(propertyRules.ToArray()),
+            ClassLevelCascadeMode: classLevelCascadeMode,
+            RuleLevelCascadeMode: ruleLevelCascadeMode);
 
         return new ValidatorExtraction(
             model,
@@ -52,33 +65,108 @@ internal static class ValidatorParser
         ITypeSymbol targetType,
         List<PropertyRuleModel> propertyRules,
         List<DiagnosticInfo> diagnostics,
+        ref CascadeModeKind classLevelCascadeMode,
+        ref CascadeModeKind ruleLevelCascadeMode,
         CancellationToken ct)
     {
         foreach (var ctor in classDecl.Members.OfType<ConstructorDeclarationSyntax>())
         {
             if (ctor.Body is not null)
             {
-                foreach (var exprStmt in ctor.Body.Statements.OfType<ExpressionStatementSyntax>())
+                foreach (var expression in ctor.Body.Statements.OfType<ExpressionStatementSyntax>().Select(static s => s.Expression))
                 {
-                    RuleExpressionParser.ExtractRuleChain(
-                        exprStmt.Expression,
+                    ProcessConstructorExpression(
+                        expression,
                         semanticModel,
                         targetType,
                         propertyRules,
                         diagnostics,
+                        ref classLevelCascadeMode,
+                        ref ruleLevelCascadeMode,
                         ct);
                 }
             }
             else if (ctor.ExpressionBody is not null)
             {
-                RuleExpressionParser.ExtractRuleChain(
+                ProcessConstructorExpression(
                     ctor.ExpressionBody.Expression,
                     semanticModel,
                     targetType,
                     propertyRules,
                     diagnostics,
+                    ref classLevelCascadeMode,
+                    ref ruleLevelCascadeMode,
                     ct);
             }
         }
+    }
+
+    private static void ProcessConstructorExpression(
+        ExpressionSyntax expression,
+        SemanticModel semanticModel,
+        ITypeSymbol targetType,
+        List<PropertyRuleModel> propertyRules,
+        List<DiagnosticInfo> diagnostics,
+        ref CascadeModeKind classLevelCascadeMode,
+        ref CascadeModeKind ruleLevelCascadeMode,
+        CancellationToken ct)
+    {
+        if (TryExtractCascadeAssignment(
+                expression,
+                semanticModel,
+                ref classLevelCascadeMode,
+                ref ruleLevelCascadeMode,
+                ct))
+        {
+            return;
+        }
+
+        RuleExpressionParser.ExtractRuleChain(
+            expression,
+            semanticModel,
+            targetType,
+            propertyRules,
+            diagnostics,
+            ct);
+    }
+
+    private static bool TryExtractCascadeAssignment(
+        ExpressionSyntax expression,
+        SemanticModel semanticModel,
+        ref CascadeModeKind classLevelCascadeMode,
+        ref CascadeModeKind ruleLevelCascadeMode,
+        CancellationToken ct)
+    {
+        if (expression is not AssignmentExpressionSyntax assignment ||
+            !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
+        {
+            return false;
+        }
+
+        var propName = assignment.Left switch
+        {
+            IdentifierNameSyntax id => id.Identifier.ValueText,
+            MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } ma => ma.Name.Identifier.ValueText,
+            _ => null,
+        };
+
+        if (propName is not ("ClassLevelCascadeMode" or "RuleLevelCascadeMode"))
+        {
+            return false;
+        }
+
+        if (RuleExpressionParser.TryParseCascadeModeConstant(assignment.Right, semanticModel, ct, out var mode))
+        {
+            if (string.Equals(propName, "ClassLevelCascadeMode", StringComparison.Ordinal))
+            {
+                classLevelCascadeMode = mode;
+            }
+            else
+            {
+                ruleLevelCascadeMode = mode;
+            }
+        }
+
+        return true;
     }
 }

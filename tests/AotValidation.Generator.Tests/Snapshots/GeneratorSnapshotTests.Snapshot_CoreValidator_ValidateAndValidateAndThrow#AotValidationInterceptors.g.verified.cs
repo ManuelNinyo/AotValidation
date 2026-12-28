@@ -18,35 +18,46 @@ namespace AotValidation.Generated
     internal static class AotValidationInterceptors
     {
         internal static global::AotValidation.Results.ValidationResult Validate_Demo_PersonValidator(global::Demo.Person instance)
+            => Validate_Demo_PersonValidator(instance, global::AotValidation.ValidatorOptions.Global.DefaultClassLevelCascadeMode, global::AotValidation.ValidatorOptions.Global.DefaultRuleLevelCascadeMode);
+
+        internal static global::AotValidation.Results.ValidationResult Validate_Demo_PersonValidator(
+            global::Demo.Person instance,
+            global::AotValidation.CascadeMode __classCascade,
+            global::AotValidation.CascadeMode __ruleCascade)
         {
             global::System.ArgumentNullException.ThrowIfNull(instance);
             global::System.Collections.Generic.List<global::AotValidation.Results.ValidationFailure>? errors = null;
             var __val_0 = instance.Name;
-            if (__val_0 is null)
+            do
             {
-                errors ??= new global::System.Collections.Generic.List<global::AotValidation.Results.ValidationFailure>(4);
-                errors.Add(new global::AotValidation.Results.ValidationFailure("Name", "'Name' must not be empty.", __val_0) { ErrorCode = "NotNullValidator" });
-            }
-            if (global::AotValidation.Internal.NullabilityValidationHelpers.IsNullOrWhiteSpace(__val_0))
+                if (__val_0 is null)
+                {
+                    global::AotValidation.Internal.ValidationHelpers.RecordFailure(ref errors, new global::AotValidation.Results.ValidationFailure("Name", "'Name' must not be empty.", __val_0) { ErrorCode = "NotNullValidator", Severity = global::AotValidation.ValidatorOptions.Global.Severity }, __val_0);
+                    if (__ruleCascade == global::AotValidation.CascadeMode.Stop) { break; }
+                }
+                if (global::AotValidation.Internal.NullabilityValidationHelpers.IsNullOrWhiteSpace(__val_0))
+                {
+                    global::AotValidation.Internal.ValidationHelpers.RecordFailure(ref errors, new global::AotValidation.Results.ValidationFailure("Name", "'Name' must not be empty.", __val_0) { ErrorCode = "NotEmptyValidator", Severity = global::AotValidation.ValidatorOptions.Global.Severity }, __val_0);
+                    if (__ruleCascade == global::AotValidation.CascadeMode.Stop) { break; }
+                }
+                if (global::AotValidation.Internal.RangeValidationHelpers.FailsMinimumLength(__val_0, 2))
+                {
+                    global::AotValidation.Internal.ValidationHelpers.RecordFailure(ref errors, new global::AotValidation.Results.ValidationFailure("Name", $"The length of 'Name' must be at least {2} characters. You entered {__val_0!.Length} characters.", __val_0) { ErrorCode = "MinimumLengthValidator", Severity = global::AotValidation.ValidatorOptions.Global.Severity }, __val_0);
+                    if (__ruleCascade == global::AotValidation.CascadeMode.Stop) { break; }
+                }
+                if (global::AotValidation.Internal.RangeValidationHelpers.FailsMaximumLength(__val_0, 50))
+                {
+                    global::AotValidation.Internal.ValidationHelpers.RecordFailure(ref errors, new global::AotValidation.Results.ValidationFailure("Name", $"The length of 'Name' must be {50} characters or fewer. You entered {__val_0!.Length} characters.", __val_0) { ErrorCode = "MaximumLengthValidator", Severity = global::AotValidation.ValidatorOptions.Global.Severity }, __val_0);
+                }
+            } while (false);
+            if (errors is not null && __classCascade == global::AotValidation.CascadeMode.Stop)
             {
-                errors ??= new global::System.Collections.Generic.List<global::AotValidation.Results.ValidationFailure>(4);
-                errors.Add(new global::AotValidation.Results.ValidationFailure("Name", "'Name' must not be empty.", __val_0) { ErrorCode = "NotEmptyValidator" });
-            }
-            if (global::AotValidation.Internal.RangeValidationHelpers.FailsMinimumLength(__val_0, 2))
-            {
-                errors ??= new global::System.Collections.Generic.List<global::AotValidation.Results.ValidationFailure>(4);
-                errors.Add(new global::AotValidation.Results.ValidationFailure("Name", $"The length of 'Name' must be at least {2} characters. You entered {__val_0!.Length} characters.", __val_0) { ErrorCode = "MinimumLengthValidator" });
-            }
-            if (global::AotValidation.Internal.RangeValidationHelpers.FailsMaximumLength(__val_0, 50))
-            {
-                errors ??= new global::System.Collections.Generic.List<global::AotValidation.Results.ValidationFailure>(4);
-                errors.Add(new global::AotValidation.Results.ValidationFailure("Name", $"The length of 'Name' must be {50} characters or fewer. You entered {__val_0!.Length} characters.", __val_0) { ErrorCode = "MaximumLengthValidator" });
+                return new global::AotValidation.Results.ValidationResult(errors);
             }
             var __val_1 = instance.Code;
             if (global::AotValidation.Internal.NullabilityValidationHelpers.IsNullOrWhiteSpace(__val_1))
             {
-                errors ??= new global::System.Collections.Generic.List<global::AotValidation.Results.ValidationFailure>(4);
-                errors.Add(new global::AotValidation.Results.ValidationFailure("Code", "'Code' must not be empty.", __val_1) { ErrorCode = "NotEmptyValidator" });
+                global::AotValidation.Internal.ValidationHelpers.RecordFailure(ref errors, new global::AotValidation.Results.ValidationFailure("Code", "'Code' must not be empty.", __val_1) { ErrorCode = "NotEmptyValidator", Severity = global::AotValidation.ValidatorOptions.Global.Severity }, __val_1);
             }
             return errors is null ? global::AotValidation.Results.ValidationResult.Valid : new global::AotValidation.Results.ValidationResult(errors);
         }
@@ -60,17 +71,29 @@ namespace AotValidation.Generated
             }
         }
 
+        internal static void ValidateAndThrow_Demo_PersonValidator(
+            global::Demo.Person instance,
+            global::AotValidation.CascadeMode __classCascade,
+            global::AotValidation.CascadeMode __ruleCascade)
+        {
+            var result = Validate_Demo_PersonValidator(instance, __classCascade, __ruleCascade);
+            if (!result.IsValid)
+            {
+                throw new global::AotValidation.ValidationException(result.Errors);
+            }
+        }
+
         [global::System.Runtime.CompilerServices.InterceptsLocationAttribute(1, "<intercept-data>")]
         internal static global::AotValidation.Results.ValidationResult Intercept_Demo_PersonValidator_0(
             this global::AotValidation.AbstractValidator<global::Demo.Person> validator,
             global::Demo.Person instance)
-            => Validate_Demo_PersonValidator(instance);
+            => Validate_Demo_PersonValidator(instance, validator.ClassLevelCascadeMode, validator.RuleLevelCascadeMode);
 
         [global::System.Runtime.CompilerServices.InterceptsLocationAttribute(1, "<intercept-data>")]
         internal static void Intercept_ValidateAndThrow_Demo_PersonValidator_1(
             this global::AotValidation.AbstractValidator<global::Demo.Person> validator,
             global::Demo.Person instance)
-            => ValidateAndThrow_Demo_PersonValidator(instance);
+            => ValidateAndThrow_Demo_PersonValidator(instance, validator.ClassLevelCascadeMode, validator.RuleLevelCascadeMode);
 
     }
 }
