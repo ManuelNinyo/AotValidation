@@ -236,6 +236,27 @@ AotValidation.ValidationException.ValidationException(string! message, System.Ex
 AotValidation.ValidationException.ValidationException(string! message, System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>! errors) -> void
 AotValidation.ValidationException.ValidationException(string! message, System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>! errors, bool appendDefaultMessage) -> void
 AotValidation.ValidationException.ValidationException(System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>! errors) -> void
+AotValidation.CustomRuleExtensions
+static AotValidation.CustomRuleExtensions.Custom<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Action<TProperty, AotValidation.ValidationContext<T>!>! action) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+AotValidation.Internal.CustomValidationHelpers
+static AotValidation.Internal.CustomValidationHelpers.RentContext<T>(T instance, string! propertyPath, string! displayName) -> AotValidation.ValidationContext<T>!
+static AotValidation.Internal.CustomValidationHelpers.ReturnContext<T>(AotValidation.ValidationContext<T>! context, ref System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>? errors) -> void
+static AotValidation.Internal.CustomValidationHelpers.ReturnContextAndTakeErrors<T>(AotValidation.ValidationContext<T>! context) -> System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>?
+AotValidation.IValidationContext
+AotValidation.IValidationContext.InstanceToValidate.get -> object!
+AotValidation.PredicateRuleExtensions
+static AotValidation.PredicateRuleExtensions.Must<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Func<T, TProperty, AotValidation.ValidationContext<T>!, bool>! predicate) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.PredicateRuleExtensions.Must<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Func<T, TProperty, bool>! predicate) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.PredicateRuleExtensions.Must<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Func<TProperty, bool>! predicate) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+AotValidation.ValidationContext<T>
+AotValidation.ValidationContext<T>.AddFailure(AotValidation.Results.ValidationFailure! failure) -> void
+AotValidation.ValidationContext<T>.AddFailure(string! errorMessage) -> void
+AotValidation.ValidationContext<T>.AddFailure(string! propertyName, string! errorMessage) -> void
+AotValidation.ValidationContext<T>.DisplayName.get -> string!
+AotValidation.ValidationContext<T>.InstanceToValidate.get -> T
+AotValidation.ValidationContext<T>.MessageFormatter.get -> AotValidation.Internal.MessageFormatter!
+AotValidation.ValidationContext<T>.PropertyPath.get -> string!
+AotValidation.ValidationContext<T>.ValidationContext(T instanceToValidate) -> void
 AotValidation.ValidatorConfiguration
 AotValidation.ValidatorConfiguration.DefaultClassLevelCascadeMode.get -> AotValidation.CascadeMode
 AotValidation.ValidatorConfiguration.DefaultClassLevelCascadeMode.set -> void

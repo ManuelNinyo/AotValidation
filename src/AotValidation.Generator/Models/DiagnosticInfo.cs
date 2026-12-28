@@ -11,6 +11,7 @@ internal enum DiagnosticKind
     UnsupportedExpression,
     NonInterceptableCallSite,
     NonInterceptableInterfaceCallSite,
+    PredicateCapturesDynamicState,
 }
 
 /// <summary>
@@ -31,7 +32,8 @@ internal sealed record DiagnosticInfo(
         string secondaryArgument = "",
         CancellationToken ct = default)
     {
-        if (IsSuppressedByPragma(node, "AOTV001", ct))
+        var diagnosticId = kind == DiagnosticKind.PredicateCapturesDynamicState ? "AOTV003" : "AOTV001";
+        if (IsSuppressedByPragma(node, diagnosticId, ct))
         {
             return null;
         }
@@ -95,6 +97,11 @@ internal sealed record DiagnosticInfo(
                 PrimaryArgument),
             DiagnosticKind.NonInterceptableCallSite or DiagnosticKind.NonInterceptableInterfaceCallSite => Diagnostic.Create(
                 DiagnosticDescriptors.NonInterceptableCallSite,
+                location,
+                PrimaryArgument,
+                SecondaryArgument),
+            DiagnosticKind.PredicateCapturesDynamicState => Diagnostic.Create(
+                DiagnosticDescriptors.PredicateCapturesDynamicState,
                 location,
                 PrimaryArgument,
                 SecondaryArgument),

@@ -44,6 +44,8 @@ internal enum RuleKind
     PrecisionScale,
     IsInEnum,
     IsEnumName,
+    Must,
+    Custom,
 }
 
 internal enum OperandKind
@@ -100,7 +102,8 @@ internal sealed record RuleCallModel(
     ComparisonRuleModel? Comparison = null,
     RuleOptionsModel? Options = null,
     StringFormatRuleModel? StringFormat = null,
-    NumericEnumRuleModel? NumericEnum = null);
+    NumericEnumRuleModel? NumericEnum = null,
+    PredicateRuleModel? Predicate = null);
 
 internal sealed record PropertyRuleModel(
     string PropertyName,

@@ -55,7 +55,6 @@ internal static class RuleExpressionParser
             ref cascadeModeOverride,
             dependentRules,
             ct);
-
         if (ruleCalls.Count > 0)
         {
             propertyRules.Add(new PropertyRuleModel(
@@ -165,7 +164,6 @@ internal static class RuleExpressionParser
             }
 
             var methodName = ma.Name.Identifier.ValueText;
-
             if (TryParseRuleOptionCall(
                     call,
                     methodName,
@@ -179,6 +177,20 @@ internal static class RuleExpressionParser
                     dependentRules,
                     ct))
             {
+                continue;
+            }
+
+            if (PredicateRuleParser.IsPredicateRuleMethod(methodName))
+            {
+                if (PredicateRuleParser.TryParse(call, methodName, targetType, propertyType, semanticModel, ct, out var predCall, out var predDiag))
+                {
+                    ruleCalls.Add(predCall!);
+                }
+                else if (predDiag is not null)
+                {
+                    diagnostics.Add(predDiag);
+                }
+
                 continue;
             }
 

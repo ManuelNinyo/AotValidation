@@ -12,6 +12,7 @@ internal static class RuleEmitter
         ComparisonRuleEmitter.EmitStaticComparerFields(sb, validator);
         StringFormatRuleEmitter.EmitStaticRegexFields(sb, validator);
         NumericEnumRuleEmitter.EmitStaticHelpers(sb, validator);
+        PredicateRuleEmitter.EmitStaticHelperMethods(sb, validator);
         return hoistedNames;
     }
 
@@ -135,6 +136,10 @@ internal static class RuleEmitter
             else if (NumericEnumRuleEmitter.IsNumericEnumRuleKind(rule.Kind))
             {
                 NumericEnumRuleEmitter.EmitRuleCheck(sb, validator, propRule, rule, ruleIndex, localName, failureType);
+            }
+            else if (PredicateRuleEmitter.IsPredicateRuleKind(rule.Kind))
+            {
+                PredicateRuleEmitter.EmitRuleCheck(sb, validator, propRule, rule, ruleIndex, failureType);
             }
             else if (needsLocal)
             {
