@@ -1,9 +1,12 @@
 #pragma warning disable CA1002, CA2227, MA0016, MA0048 // Bridge types mirror FluentValidation.Results API.
+using System.Text.Json.Serialization;
+
 namespace FluentValidation.Results;
 
 /// <summary>
 /// Drop-in compatible validation failure type forwarding to <c>AotValidation</c>.
 /// </summary>
+[JsonConverter(typeof(ValidationFailureJsonConverter))]
 public class ValidationFailure : AotValidation.Results.ValidationFailure
 {
     /// <summary>
@@ -33,11 +36,21 @@ public class ValidationFailure : AotValidation.Results.ValidationFailure
         : base(propertyName, errorMessage, attemptedValue)
     {
     }
+
+    /// <summary>
+    /// Gets or sets the custom severity level associated with the failure.
+    /// </summary>
+    public new Severity Severity
+    {
+        get => (Severity)base.Severity;
+        set => base.Severity = (AotValidation.Severity)value;
+    }
 }
 
 /// <summary>
 /// Drop-in compatible validation result type forwarding to <c>AotValidation</c>.
 /// </summary>
+[JsonConverter(typeof(ValidationResultJsonConverter))]
 public class ValidationResult
 {
     private static readonly List<ValidationFailure> EmptyErrors = new(0);

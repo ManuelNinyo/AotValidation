@@ -319,7 +319,7 @@ public sealed class ValidationResultTests
             {
                 CustomState = "state",
                 ErrorCode = "CODE",
-                Severity = Severity.Warning,
+                Severity = FluentValidation.Severity.Warning,
                 FormattedMessagePlaceholderValues = new Dictionary<string, object?>(StringComparer.Ordinal) { ["k"] = "v" },
             },
         ])

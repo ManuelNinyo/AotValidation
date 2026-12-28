@@ -1,8 +1,11 @@
+using System.Text.Json.Serialization;
+
 namespace AotValidation.Results;
 
 /// <summary>
 /// The result of running a validator.
 /// </summary>
+[JsonConverter(typeof(ValidationResultJsonConverter))]
 public class ValidationResult
 {
     private static readonly List<ValidationFailure> EmptyErrors = new(0);
