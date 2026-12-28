@@ -23,5 +23,7 @@ AotValidation enforces strict compile-time quality, static analysis, API governa
 ## Architectural & Packaging Guardrails
 
 - **NetArchTest.Rules** (`AotValidation.Architecture.Tests`) guarantees runtime and bridge assemblies never depend on `System.Reflection.Emit` or `Microsoft.CodeAnalysis`.
+- **Compile-time AOT diagnostics (`AOTV001`–`AOTV003`)** catch non-interceptable call sites, dynamic DI assembly scans, and state-capturing `Must`/`Custom` predicates at build time.
+- **Reflection-free JSON serialization** (`AotValidationJsonSerializerContext` and `FluentValidationJsonSerializerContext`) guarantees `ValidationResult` and `ValidationFailure` serialize cleanly under `<PublishAot>true</PublishAot>` with zero `IL2xxx`/`IL3xxx` warnings.
 - **Automated `.nupkg` inspection** verifies `analyzers/dotnet/cs/AotValidation.Generator.dll`, `buildTransitive/AotValidation.props`, all target frameworks (`net8.0`, `net9.0`, `net10.0`), and zero `Microsoft.CodeAnalysis.*` dependencies in the `.nuspec`.
 - **Native AOT smoke test** publishes with `<PublishAot>true</PublishAot>` and `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` and executes the resulting binary.
