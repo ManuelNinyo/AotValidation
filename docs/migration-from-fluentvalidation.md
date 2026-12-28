@@ -132,4 +132,5 @@ The following areas are tracked in upcoming milestones (see [parity-tracker.md](
 ## See Also
 
 - [Getting Started & Configuration](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/getting-started.md)
+- [Incompatibilities & Limitations](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/incompatibilities.md)
 - [FluentValidation Parity Tracker](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/parity-tracker.md)

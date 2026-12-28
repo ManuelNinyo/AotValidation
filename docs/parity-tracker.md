@@ -2,6 +2,7 @@
 
 **Pinned Reference:** `FluentValidation/FluentValidation` tag **`12.2.0`** (commit SHA `299ef377bde844af7d28b7aa21786a6853f930e3`)
 **Reference Location:** `reference/FluentValidation.Tests/` (excluded from solution, formatting, analyzers, and CodeQL)
+**Permanent Limitations:** See [Incompatibilities & Limitations](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/incompatibilities.md) for patterns incompatible by design under Native AOT and compile-time interception.
 
 ## Legend
 - `[ ]` Not started
