@@ -38,6 +38,8 @@ internal enum RuleKind
     GreaterThanOrEqualTo,
     LessThan,
     LessThanOrEqualTo,
+    Must,
+    Custom,
 }
 
 internal enum OperandKind
@@ -59,7 +61,8 @@ internal sealed record RuleCallModel(
     RuleOperand? FirstOperand,
     RuleOperand? SecondOperand,
     RuleOperand? ComparerOperand,
-    ComparisonRuleModel? Comparison = null);
+    ComparisonRuleModel? Comparison = null,
+    PredicateRuleModel? Predicate = null);
 
 internal sealed record PropertyRuleModel(
     string PropertyName,

@@ -10,6 +10,7 @@ internal static class RuleEmitter
     {
         var hoistedNames = NullRangeRuleEmitter.EmitHoistedFields(sb, validator);
         ComparisonRuleEmitter.EmitStaticComparerFields(sb, validator);
+        PredicateRuleEmitter.EmitStaticHelperMethods(sb, validator);
         return hoistedNames;
     }
 
@@ -35,6 +36,10 @@ internal static class RuleEmitter
             if (ComparisonRuleEmitter.IsComparisonRuleKind(rule.Kind))
             {
                 ComparisonRuleEmitter.EmitRuleCheck(sb, validator, propRule, rule, ruleIndex, failureType);
+            }
+            else if (PredicateRuleEmitter.IsPredicateRuleKind(rule.Kind))
+            {
+                PredicateRuleEmitter.EmitRuleCheck(sb, validator, propRule, rule, ruleIndex, failureType);
             }
             else if (needsLocal)
             {

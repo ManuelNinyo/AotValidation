@@ -60,7 +60,7 @@ internal static class NullRangeRuleEmitter
         for (var i = 0; i < propRule.Rules.Length; i++)
         {
             var rule = propRule.Rules[i];
-            if (rule.Comparison is not null)
+            if (rule.Comparison is not null || rule.Predicate is not null)
             {
                 continue;
             }

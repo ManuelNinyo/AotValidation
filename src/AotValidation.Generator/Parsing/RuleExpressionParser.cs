@@ -43,7 +43,7 @@ internal static class RuleExpressionParser
             return;
         }
 
-        var ruleCalls = ParseRuleCalls(calls, targetInfo.LeafType, semanticModel, diagnostics, ct);
+        var ruleCalls = ParseRuleCalls(calls, targetType, targetInfo.LeafType, semanticModel, diagnostics, ct);
         if (ruleCalls.Count > 0)
         {
             propertyRules.Add(new PropertyRuleModel(
@@ -95,6 +95,7 @@ internal static class RuleExpressionParser
 
     private static List<RuleCallModel> ParseRuleCalls(
         List<InvocationExpressionSyntax> calls,
+        ITypeSymbol targetType,
         ITypeSymbol propertyType,
         SemanticModel semanticModel,
         List<DiagnosticInfo> diagnostics,
@@ -116,6 +117,20 @@ internal static class RuleExpressionParser
             }
 
             var methodName = ma.Name.Identifier.ValueText;
+            if (PredicateRuleParser.IsPredicateRuleMethod(methodName))
+            {
+                if (PredicateRuleParser.TryParse(call, methodName, targetType, propertyType, semanticModel, ct, out var predCall, out var predDiag))
+                {
+                    ruleCalls.Add(predCall!);
+                }
+                else if (predDiag is not null)
+                {
+                    diagnostics.Add(predDiag);
+                }
+
+                continue;
+            }
+
             var parsed = ComparisonRuleParser.IsComparisonRuleMethod(methodName)
                 ? ComparisonRuleParser.TryParse(call, methodName, propertyType, semanticModel, ct, out var ruleCall)
                 : NullRangeRuleParser.TryParseRuleCall(call, methodName, semanticModel, ct, out ruleCall);
