@@ -38,6 +38,12 @@ internal enum RuleKind
     GreaterThanOrEqualTo,
     LessThan,
     LessThanOrEqualTo,
+    EmailAddress,
+    CreditCard,
+    Matches,
+    PrecisionScale,
+    IsInEnum,
+    IsEnumName,
 }
 
 internal enum OperandKind
@@ -59,7 +65,9 @@ internal sealed record RuleCallModel(
     RuleOperand? FirstOperand,
     RuleOperand? SecondOperand,
     RuleOperand? ComparerOperand,
-    ComparisonRuleModel? Comparison = null);
+    ComparisonRuleModel? Comparison = null,
+    StringFormatRuleModel? StringFormat = null,
+    NumericEnumRuleModel? NumericEnum = null);
 
 internal sealed record PropertyRuleModel(
     string PropertyName,

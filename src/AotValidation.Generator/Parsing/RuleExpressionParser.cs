@@ -116,9 +116,24 @@ internal static class RuleExpressionParser
             }
 
             var methodName = ma.Name.Identifier.ValueText;
-            var parsed = ComparisonRuleParser.IsComparisonRuleMethod(methodName)
-                ? ComparisonRuleParser.TryParse(call, methodName, propertyType, semanticModel, ct, out var ruleCall)
-                : NullRangeRuleParser.TryParseRuleCall(call, methodName, semanticModel, ct, out ruleCall);
+            RuleCallModel? ruleCall;
+            bool parsed;
+            if (ComparisonRuleParser.IsComparisonRuleMethod(methodName))
+            {
+                parsed = ComparisonRuleParser.TryParse(call, methodName, propertyType, semanticModel, ct, out ruleCall);
+            }
+            else if (StringFormatRuleParser.IsStringFormatRuleMethod(methodName))
+            {
+                parsed = StringFormatRuleParser.TryParse(call, methodName, semanticModel, ct, out ruleCall);
+            }
+            else if (NumericEnumRuleParser.IsNumericEnumRuleMethod(methodName))
+            {
+                parsed = NumericEnumRuleParser.TryParse(call, methodName, propertyType, semanticModel, ct, out ruleCall);
+            }
+            else
+            {
+                parsed = NullRangeRuleParser.TryParseRuleCall(call, methodName, semanticModel, ct, out ruleCall);
+            }
 
             if (!parsed)
             {

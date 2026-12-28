@@ -10,6 +10,8 @@ internal static class RuleEmitter
     {
         var hoistedNames = NullRangeRuleEmitter.EmitHoistedFields(sb, validator);
         ComparisonRuleEmitter.EmitStaticComparerFields(sb, validator);
+        StringFormatRuleEmitter.EmitStaticRegexFields(sb, validator);
+        NumericEnumRuleEmitter.EmitStaticHelpers(sb, validator);
         return hoistedNames;
     }
 
@@ -35,6 +37,14 @@ internal static class RuleEmitter
             if (ComparisonRuleEmitter.IsComparisonRuleKind(rule.Kind))
             {
                 ComparisonRuleEmitter.EmitRuleCheck(sb, validator, propRule, rule, ruleIndex, failureType);
+            }
+            else if (StringFormatRuleEmitter.IsStringFormatRuleKind(rule.Kind))
+            {
+                StringFormatRuleEmitter.EmitRuleCheck(sb, validator, propRule, rule, ruleIndex, localName, failureType);
+            }
+            else if (NumericEnumRuleEmitter.IsNumericEnumRuleKind(rule.Kind))
+            {
+                NumericEnumRuleEmitter.EmitRuleCheck(sb, validator, propRule, rule, ruleIndex, localName, failureType);
             }
             else if (needsLocal)
             {
