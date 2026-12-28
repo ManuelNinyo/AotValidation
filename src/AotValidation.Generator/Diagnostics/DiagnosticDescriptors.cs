@@ -30,4 +30,13 @@ internal static class DiagnosticDescriptors
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "AotValidation intercepts ServiceCollectionExtensions.AddValidatorsFrom* calls using statically known assemblies or marker types (such as AddValidatorsFromAssemblyContaining<T>(), typeof(T), typeof(T).Assembly, or Assembly.GetExecutingAssembly()).");
+
+    public static readonly DiagnosticDescriptor PredicateCapturesDynamicState = new(
+        id: "AOTV003",
+        title: "Predicate or custom rule captures dynamic runtime state",
+        messageFormat: "Validation rule '{0}' captures runtime state '{1}' which cannot be statically lowered by AotValidation.Generator",
+        category: "AotValidation",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: "Must and Custom rules must use stateless/static lambdas or accessible static method groups without capturing instance state ('this'), constructor parameters, or outer local variables.");
 }

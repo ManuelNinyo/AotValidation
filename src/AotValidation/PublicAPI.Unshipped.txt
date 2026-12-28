@@ -2,9 +2,16 @@
 AotValidation.AbstractValidator<T>
 AotValidation.AbstractValidator<T>.AbstractValidator() -> void
 virtual AotValidation.AbstractValidator<T>.CanValidateInstancesOfType(System.Type! type) -> bool
+AotValidation.AbstractValidator<T>.ClassLevelCascadeMode.get -> AotValidation.CascadeMode
+AotValidation.AbstractValidator<T>.ClassLevelCascadeMode.set -> void
 AotValidation.AbstractValidator<T>.RuleFor<TProperty>(System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderInitial<T, TProperty>!
+AotValidation.AbstractValidator<T>.RuleLevelCascadeMode.get -> AotValidation.CascadeMode
+AotValidation.AbstractValidator<T>.RuleLevelCascadeMode.set -> void
 virtual AotValidation.AbstractValidator<T>.Validate(T instance) -> AotValidation.Results.ValidationResult!
 virtual AotValidation.AbstractValidator<T>.ValidateAndThrow(T instance) -> void
+AotValidation.CascadeMode
+AotValidation.CascadeMode.Continue = 0 -> AotValidation.CascadeMode
+AotValidation.CascadeMode.Stop = 2 -> AotValidation.CascadeMode
 AotValidation.ComparisonRuleExtensions
 static AotValidation.ComparisonRuleExtensions.Equal<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
 static AotValidation.ComparisonRuleExtensions.Equal<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression, System.Collections.Generic.IEqualityComparer<TProperty>? comparer) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
@@ -57,6 +64,28 @@ static AotValidation.DefaultValidatorExtensions.MinimumLength<T>(this AotValidat
 static AotValidation.DefaultValidatorExtensions.NotEmpty<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
 static AotValidation.DefaultValidatorExtensions.NotNull<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
 static AotValidation.DefaultValidatorExtensions.Null<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+AotValidation.DefaultValidatorOptions
+static AotValidation.DefaultValidatorOptions.Cascade<T, TProperty>(this AotValidation.IRuleBuilderInitial<T, TProperty>! ruleBuilder, AotValidation.CascadeMode cascadeMode) -> AotValidation.IRuleBuilderInitial<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.DependentRules<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Action! action) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.OnFailure<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Action<T>! onFailure) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.OnFailure<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Action<T, TProperty>! onFailure) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.OnFailure<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Action<T, TProperty, AotValidation.Results.ValidationFailure!>! onFailure) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.OverridePropertyName<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, string! propertyName) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.OverridePropertyName<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Linq.Expressions.Expression<System.Func<T, object?>!>! expr) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.WithErrorCode<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, string! errorCode) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.WithMessage<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, string! errorMessage) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.WithMessage<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, string!>! messageProvider) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.WithMessage<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, TProperty, string!>! messageProvider) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.WithName<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, string! overridePropertyName) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.WithName<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, string!>! nameProvider) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.WithSeverity<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, AotValidation.Severity severity) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.WithSeverity<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, AotValidation.Severity>! severityProvider) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.WithSeverity<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, TProperty, AotValidation.Severity>! severityProvider) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.WithState<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, object?>! stateProvider) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.DefaultValidatorOptions.WithState<T, TProperty>(this AotValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, TProperty, object?>! stateProvider) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+AotValidation.EmailValidationMode
+AotValidation.EmailValidationMode.AspNetCoreCompatible = 1 -> AotValidation.EmailValidationMode
+AotValidation.EmailValidationMode.Net4xRegex = 0 -> AotValidation.EmailValidationMode
 AotValidation.Internal.ComparisonValidationHelpers
 static AotValidation.Internal.ComparisonValidationHelpers.AreEqual<T>(T value, T valueToCompare) -> bool
 static AotValidation.Internal.ComparisonValidationHelpers.AreEqual<T>(T value, T valueToCompare, System.Collections.Generic.IEqualityComparer<T>? comparer) -> bool
@@ -76,6 +105,20 @@ static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThanOrEqualTo
 static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThanOrEqualTo<T>(T? value, T valueToCompare) -> bool
 static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThanOrEqualTo<T>(T? value, T? valueToCompare) -> bool
 static AotValidation.Internal.ComparisonValidationHelpers.FailsLessThanOrEqualToNullable<T>(T? value, T? valueToCompare) -> bool
+AotValidation.Internal.ExtensionsInternal
+static AotValidation.Internal.ExtensionsInternal.GetMember<T, TProperty>(this System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> System.Reflection.MemberInfo?
+static AotValidation.Internal.ExtensionsInternal.SplitPascalCase(this string? input) -> string?
+AotValidation.Internal.MessageFormatter
+AotValidation.Internal.MessageFormatter.AppendArgument(string! name, object? value) -> AotValidation.Internal.MessageFormatter!
+AotValidation.Internal.MessageFormatter.AppendPropertyName(string! name) -> AotValidation.Internal.MessageFormatter!
+AotValidation.Internal.MessageFormatter.AppendPropertyValue(object? value) -> AotValidation.Internal.MessageFormatter!
+virtual AotValidation.Internal.MessageFormatter.BuildMessage(string! messageTemplate) -> string!
+AotValidation.Internal.MessageFormatter.MessageFormatter() -> void
+AotValidation.Internal.MessageFormatter.PlaceholderValues.get -> System.Collections.Generic.Dictionary<string!, object?>!
+const AotValidation.Internal.MessageFormatter.PropertyName = "PropertyName" -> string!
+const AotValidation.Internal.MessageFormatter.PropertyPath = "PropertyPath" -> string!
+const AotValidation.Internal.MessageFormatter.PropertyValue = "PropertyValue" -> string!
+AotValidation.Internal.MessageFormatter.Reset() -> void
 AotValidation.Internal.NullabilityValidationHelpers
 static AotValidation.Internal.NullabilityValidationHelpers.IsDefaultValue<T>(T value) -> bool
 static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyArray<T>(T[]? value) -> bool
@@ -87,6 +130,9 @@ static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyNonGenericEnum
 static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyObject(object? value) -> bool
 static AotValidation.Internal.NullabilityValidationHelpers.IsEmptyReadOnlyCollection<T>(System.Collections.Generic.IReadOnlyCollection<T>? value) -> bool
 static AotValidation.Internal.NullabilityValidationHelpers.IsNullOrWhiteSpace(string? value) -> bool
+AotValidation.Internal.NumericEnumValidationHelpers
+static AotValidation.Internal.NumericEnumValidationHelpers.FailsPrecisionScale(decimal value, int precision, int scale, bool ignoreTrailingZeros, out int printedPrecision, out int printedScale) -> bool
+static AotValidation.Internal.NumericEnumValidationHelpers.FailsPrecisionScale(decimal? value, int precision, int scale, bool ignoreTrailingZeros, out int printedPrecision, out int printedScale) -> bool
 AotValidation.Internal.RangeValidationHelpers
 static AotValidation.Internal.RangeValidationHelpers.FailsExactLength(string? value, int exactLength) -> bool
 static AotValidation.Internal.RangeValidationHelpers.FailsExclusiveBetween<T>(T value, T from, T to) -> bool
@@ -104,11 +150,22 @@ static AotValidation.Internal.RangeValidationHelpers.FailsInclusiveBetweenWithCo
 static AotValidation.Internal.RangeValidationHelpers.FailsLength(string? value, int minLength, int maxLength) -> bool
 static AotValidation.Internal.RangeValidationHelpers.FailsMaximumLength(string? value, int maxLength) -> bool
 static AotValidation.Internal.RangeValidationHelpers.FailsMinimumLength(string? value, int minLength) -> bool
+AotValidation.Internal.StringFormatValidationHelpers
+static AotValidation.Internal.StringFormatValidationHelpers.FailsAspNetCoreEmail(string? value) -> bool
+static AotValidation.Internal.StringFormatValidationHelpers.FailsCreditCard(string? value) -> bool
+static AotValidation.Internal.StringFormatValidationHelpers.FailsDynamicRegex(string? value, string? pattern, System.Text.RegularExpressions.RegexOptions options) -> bool
+static AotValidation.Internal.StringFormatValidationHelpers.FailsNet4xEmail(string? value) -> bool
+static AotValidation.Internal.StringFormatValidationHelpers.FailsRegex(string? value, System.Text.RegularExpressions.Regex? regex) -> bool
 AotValidation.Internal.ValidationHelpers
 static AotValidation.Internal.ValidationHelpers.AddFailure(ref System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>? errors, string! propertyName, string! errorMessage, object? attemptedValue) -> void
 static AotValidation.Internal.ValidationHelpers.FailsMaximumLength(string? value, int maxLength) -> bool
 static AotValidation.Internal.ValidationHelpers.FailsMinimumLength(string? value, int minLength) -> bool
+static AotValidation.Internal.ValidationHelpers.FormatMessage(string! template, string! propertyName, object? propertyValue, string! propertyPath) -> string!
+static AotValidation.Internal.ValidationHelpers.FormatMessage(string! template, string! propertyName, object? propertyValue, string! propertyPath, string! arg1Name, object? arg1Value) -> string!
+static AotValidation.Internal.ValidationHelpers.FormatMessage(string! template, string! propertyName, object? propertyValue, string! propertyPath, string! arg1Name, object? arg1Value, string! arg2Name, object? arg2Value) -> string!
+static AotValidation.Internal.ValidationHelpers.FormatMessage(string! template, string! propertyName, object? propertyValue, string! propertyPath, string! arg1Name, object? arg1Value, string! arg2Name, object? arg2Value, string! arg3Name, object? arg3Value) -> string!
 static AotValidation.Internal.ValidationHelpers.IsNullOrWhiteSpace(string? value) -> bool
+static AotValidation.Internal.ValidationHelpers.RecordFailure<TFailure>(ref System.Collections.Generic.List<TFailure!>? errors, TFailure! failure, object? attemptedValue) -> TFailure?
 static AotValidation.Internal.ValidationHelpers.ToResult(System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>? errors) -> AotValidation.Results.ValidationResult!
 AotValidation.Internal.ValidatorDispatcher
 static AotValidation.Internal.ValidatorDispatcher.Register<TModel, TResult>(System.Type! validatorType, System.Func<TModel, TResult>! validate) -> void
@@ -121,6 +178,16 @@ AotValidation.IValidator.CanValidateInstancesOfType(System.Type! type) -> bool
 AotValidation.IValidator<T>
 AotValidation.IValidator<T>.Validate(T instance) -> AotValidation.Results.ValidationResult!
 AotValidation.IValidator<T>.ValidateAndThrow(T instance) -> void
+AotValidation.NumericEnumRuleExtensions
+static AotValidation.NumericEnumRuleExtensions.IsEnumName<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Type! enumType, bool caseSensitive = true) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.NumericEnumRuleExtensions.IsInEnum<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.NumericEnumRuleExtensions.PrecisionScale<T>(this AotValidation.IRuleBuilder<T, decimal>! ruleBuilder, int precision, int scale, bool ignoreTrailingZeros) -> AotValidation.IRuleBuilderOptions<T, decimal>!
+static AotValidation.NumericEnumRuleExtensions.PrecisionScale<T>(this AotValidation.IRuleBuilder<T, decimal?>! ruleBuilder, int precision, int scale, bool ignoreTrailingZeros) -> AotValidation.IRuleBuilderOptions<T, decimal?>!
+AotValidation.Results.AotValidationJsonSerializerContext
+AotValidation.Results.AotValidationJsonSerializerContext.AotValidationJsonSerializerContext() -> void
+AotValidation.Results.AotValidationJsonSerializerContext.AotValidationJsonSerializerContext(System.Text.Json.JsonSerializerOptions! options) -> void
+static AotValidation.Results.AotValidationJsonSerializerContext.Default.get -> AotValidation.Results.AotValidationJsonSerializerContext!
+override AotValidation.Results.AotValidationJsonSerializerContext.GetTypeInfo(System.Type! type) -> System.Text.Json.Serialization.Metadata.JsonTypeInfo?
 AotValidation.Results.ValidationFailure
 AotValidation.Results.ValidationFailure.AttemptedValue.get -> object?
 AotValidation.Results.ValidationFailure.AttemptedValue.set -> void
@@ -140,6 +207,10 @@ override AotValidation.Results.ValidationFailure.ToString() -> string!
 AotValidation.Results.ValidationFailure.ValidationFailure() -> void
 AotValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage) -> void
 AotValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage, object? attemptedValue) -> void
+AotValidation.Results.ValidationFailureJsonConverter
+AotValidation.Results.ValidationFailureJsonConverter.ValidationFailureJsonConverter() -> void
+override AotValidation.Results.ValidationFailureJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> AotValidation.Results.ValidationFailure?
+override AotValidation.Results.ValidationFailureJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, AotValidation.Results.ValidationFailure! value, System.Text.Json.JsonSerializerOptions! options) -> void
 AotValidation.Results.ValidationResult
 AotValidation.Results.ValidationResult.Errors.get -> System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>!
 AotValidation.Results.ValidationResult.Errors.set -> void
@@ -153,10 +224,23 @@ static AotValidation.Results.ValidationResult.Valid.get -> AotValidation.Results
 AotValidation.Results.ValidationResult.ValidationResult() -> void
 AotValidation.Results.ValidationResult.ValidationResult(System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>! failures) -> void
 AotValidation.Results.ValidationResult.ValidationResult(System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationResult!>! otherResults) -> void
+AotValidation.Results.ValidationResultJsonConverter
+AotValidation.Results.ValidationResultJsonConverter.ValidationResultJsonConverter() -> void
+override AotValidation.Results.ValidationResultJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> AotValidation.Results.ValidationResult?
+override AotValidation.Results.ValidationResultJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, AotValidation.Results.ValidationResult! value, System.Text.Json.JsonSerializerOptions! options) -> void
 AotValidation.Severity
 AotValidation.Severity.Error = 0 -> AotValidation.Severity
 AotValidation.Severity.Info = 2 -> AotValidation.Severity
 AotValidation.Severity.Warning = 1 -> AotValidation.Severity
+AotValidation.StringFormatRuleExtensions
+static AotValidation.StringFormatRuleExtensions.CreditCard<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.StringFormatRuleExtensions.EmailAddress<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, AotValidation.EmailValidationMode mode = AotValidation.EmailValidationMode.AspNetCoreCompatible) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.StringFormatRuleExtensions.Matches<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, string?>! expression) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.StringFormatRuleExtensions.Matches<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, string?>! expression, System.Text.RegularExpressions.RegexOptions options) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.StringFormatRuleExtensions.Matches<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, System.Text.RegularExpressions.Regex?>! regexFunc) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.StringFormatRuleExtensions.Matches<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Text.RegularExpressions.Regex! regex) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.StringFormatRuleExtensions.Matches<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, string! expression) -> AotValidation.IRuleBuilderOptions<T, string?>!
+static AotValidation.StringFormatRuleExtensions.Matches<T>(this AotValidation.IRuleBuilder<T, string?>! ruleBuilder, string! expression, System.Text.RegularExpressions.RegexOptions options) -> AotValidation.IRuleBuilderOptions<T, string?>!
 AotValidation.ValidationException
 AotValidation.ValidationException.Errors.get -> System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>!
 AotValidation.ValidationException.ValidationException() -> void
@@ -165,3 +249,36 @@ AotValidation.ValidationException.ValidationException(string! message, System.Ex
 AotValidation.ValidationException.ValidationException(string! message, System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>! errors) -> void
 AotValidation.ValidationException.ValidationException(string! message, System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>! errors, bool appendDefaultMessage) -> void
 AotValidation.ValidationException.ValidationException(System.Collections.Generic.IEnumerable<AotValidation.Results.ValidationFailure!>! errors) -> void
+AotValidation.CustomRuleExtensions
+static AotValidation.CustomRuleExtensions.Custom<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Action<TProperty, AotValidation.ValidationContext<T>!>! action) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+AotValidation.Internal.CustomValidationHelpers
+static AotValidation.Internal.CustomValidationHelpers.RentContext<T>(T instance, string! propertyPath, string! displayName) -> AotValidation.ValidationContext<T>!
+static AotValidation.Internal.CustomValidationHelpers.ReturnContext<T>(AotValidation.ValidationContext<T>! context, ref System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>? errors) -> void
+static AotValidation.Internal.CustomValidationHelpers.ReturnContextAndTakeErrors<T>(AotValidation.ValidationContext<T>! context) -> System.Collections.Generic.List<AotValidation.Results.ValidationFailure!>?
+AotValidation.IValidationContext
+AotValidation.IValidationContext.InstanceToValidate.get -> object!
+AotValidation.PredicateRuleExtensions
+static AotValidation.PredicateRuleExtensions.Must<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Func<T, TProperty, AotValidation.ValidationContext<T>!, bool>! predicate) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.PredicateRuleExtensions.Must<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Func<T, TProperty, bool>! predicate) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+static AotValidation.PredicateRuleExtensions.Must<T, TProperty>(this AotValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Func<TProperty, bool>! predicate) -> AotValidation.IRuleBuilderOptions<T, TProperty>!
+AotValidation.ValidationContext<T>
+AotValidation.ValidationContext<T>.AddFailure(AotValidation.Results.ValidationFailure! failure) -> void
+AotValidation.ValidationContext<T>.AddFailure(string! errorMessage) -> void
+AotValidation.ValidationContext<T>.AddFailure(string! propertyName, string! errorMessage) -> void
+AotValidation.ValidationContext<T>.DisplayName.get -> string!
+AotValidation.ValidationContext<T>.InstanceToValidate.get -> T
+AotValidation.ValidationContext<T>.MessageFormatter.get -> AotValidation.Internal.MessageFormatter!
+AotValidation.ValidationContext<T>.PropertyPath.get -> string!
+AotValidation.ValidationContext<T>.ValidationContext(T instanceToValidate) -> void
+AotValidation.ValidatorConfiguration
+AotValidation.ValidatorConfiguration.DefaultClassLevelCascadeMode.get -> AotValidation.CascadeMode
+AotValidation.ValidatorConfiguration.DefaultClassLevelCascadeMode.set -> void
+AotValidation.ValidatorConfiguration.DefaultRuleLevelCascadeMode.get -> AotValidation.CascadeMode
+AotValidation.ValidatorConfiguration.DefaultRuleLevelCascadeMode.set -> void
+AotValidation.ValidatorConfiguration.OnFailureCreated.get -> System.Func<AotValidation.Results.ValidationFailure!, object?, object?, object?, object?, AotValidation.Results.ValidationFailure!>?
+AotValidation.ValidatorConfiguration.OnFailureCreated.set -> void
+AotValidation.ValidatorConfiguration.Severity.get -> AotValidation.Severity
+AotValidation.ValidatorConfiguration.Severity.set -> void
+AotValidation.ValidatorConfiguration.ValidatorConfiguration() -> void
+AotValidation.ValidatorOptions
+static AotValidation.ValidatorOptions.Global.get -> AotValidation.ValidatorConfiguration!

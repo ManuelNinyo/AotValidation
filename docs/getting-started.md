@@ -68,7 +68,68 @@ var result = validator.Validate(new Order
 
 At compile time, `AotValidation.Generator` emits a static validation method and a C# Interceptor (`[InterceptsLocation]`) that replaces `validator.Validate(...)` and `validator.ValidateAndThrow(...)` with a direct static call. When all rules pass, `ValidationResult.Valid` is returned with **0 bytes allocated**.
 
-## 3. Dependency Injection (Reflection-Free)
+### Formatting, Cascading, Predicates & Advanced Rules
+
+Milestone 2 (`v0.2.0`) adds string/format validators, numeric precision and enum rules, stateless predicates, custom messages/severity/state, cascading, and dependent rules — all lowered at compile time with 0-byte happy-path allocations:
+
+```csharp
+using System.Text.RegularExpressions;
+using AotValidation;
+
+public enum OrderStatus { Draft, Confirmed, Shipped }
+
+public sealed partial class CheckoutValidator : AbstractValidator<Checkout>
+{
+    [GeneratedRegex(@"^ORD-\d{4}-\d{3}$")]
+    private static partial Regex ReferencePattern();
+
+    public CheckoutValidator()
+    {
+        ClassLevelCascadeMode = CascadeMode.Continue;
+        RuleLevelCascadeMode = CascadeMode.Stop;
+
+        RuleFor(x => x.Email)
+            .NotEmpty()
+            .EmailAddress()
+            .WithMessage("'{PropertyName}' must be a valid email.")
+            .WithErrorCode("EMAIL_INVALID");
+
+        RuleFor(x => x.ReferenceCode)
+            .Matches(ReferencePattern())
+            .DependentRules(() =>
+            {
+                RuleFor(x => x.Total)
+                    .PrecisionScale(10, 2, ignoreTrailingZeros: true)
+                    .Must(total => total > 0m)
+                    .WithSeverity(Severity.Error);
+            });
+
+        RuleFor(x => x.Status).IsInEnum();
+        RuleFor(x => x.CardNumber).CreditCard();
+    }
+}
+```
+
+> **Lazy failure formatting:** `MessageFormatter`, `WithMessage`, `WithState`, `WithSeverity`, and `OnFailure` are only evaluated when a rule actually fails.
+
+## 3. AOT-Safe JSON Serialization
+
+`ValidationResult` and `ValidationFailure` include reflection-free `System.Text.Json` converters (`ValidationResultJsonConverter`, `ValidationFailureJsonConverter`) and a source-generated `AotValidationJsonSerializerContext` (and `FluentValidationJsonSerializerContext` in `AotValidation.Bridge`):
+
+```csharp
+using System.Text.Json;
+using AotValidation.Results;
+
+string json = JsonSerializer.Serialize(
+    result,
+    AotValidationJsonSerializerContext.Default.ValidationResult);
+
+ValidationResult? roundTripped = JsonSerializer.Deserialize(
+    json,
+    AotValidationJsonSerializerContext.Default.ValidationResult);
+```
+
+## 4. Dependency Injection (Reflection-Free)
 
 Install `AotValidation.DependencyInjection` and call any of the supported `ServiceCollectionExtensions` methods with a **statically resolvable** assembly or marker type:
 
@@ -95,7 +156,7 @@ Optional parameters match FluentValidation `12.2.0`:
 
 Each discovered validator is registered as its concrete type, `IValidator<T>`, and non-generic `IValidator`. Calls to `IValidator<T>.Validate(...)` and `ValidateAndThrow(...)` dispatch through a zero-reflection static table (`ValidatorDispatcher`).
 
-## 4. Native AOT & Trimming Configuration
+## 5. Native AOT & Trimming Configuration
 
 Enable Native AOT and trimming analyzers in your application `.csproj`:
 
@@ -115,14 +176,15 @@ dotnet publish -c Release -r linux-x64   # or win-x64 / osx-arm64
 
 All three runtime packages (`AotValidation`, `AotValidation.DependencyInjection`, `AotValidation.Bridge`) set `<IsAotCompatible>true</IsAotCompatible>` and `<EnableTrimAnalyzer>true</EnableTrimAnalyzer>`.
 
-## 5. Compiler Diagnostics
+## 6. Compiler Diagnostics
 
 | ID | Severity | Meaning | How to Fix |
 | --- | --- | --- | --- |
 | `AOTV001` | Warning | Unsupported rule expression (e.g., non-member lambda, unsupported rule method, non-constant argument) or non-interceptable `Validate` / `ValidateAndThrow` call site (e.g., abstract base type, `dynamic`, unbacked `IValidator<T>`). | Use a concrete, source-defined `AbstractValidator<T>` with supported rules and compile-time constant arguments (or register validators via `AddValidatorsFrom*`). |
 | `AOTV002` | Warning | Dynamic `AddValidatorsFrom*` registration (e.g., runtime `Assembly` or `Type` variable) cannot be resolved at compile time. | Replace with `AddValidatorsFromAssemblyContaining<T>()`, `typeof(T)`, `typeof(T).Assembly`, or `Assembly.GetExecutingAssembly()`. |
+| `AOTV003` | Warning | `Must` or `Custom` lambda captures dynamic runtime state (`this`, constructor parameters, or outer local variables) incompatible with static lowering. | Use a stateless/static lambda or an accessible static method group that reads only its parameters (`value`, `instance`, `context`) or `static` constants/fields. |
 
-> Tip: Keep `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` enabled in CI so `AOTV001` and `AOTV002` catch non-AOT-safe code at build time instead of runtime.
+> Tip: Keep `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` enabled in CI so `AOTV001`, `AOTV002`, and `AOTV003` catch non-AOT-safe code at build time instead of runtime.
 
 ## Next Steps
 

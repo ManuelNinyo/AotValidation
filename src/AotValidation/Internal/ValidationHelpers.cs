@@ -41,8 +41,120 @@ public static class ValidationHelpers
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddFailure(ref List<ValidationFailure>? errors, string propertyName, string errorMessage, object? attemptedValue)
     {
-        errors ??= new List<ValidationFailure>(4);
-        errors.Add(new ValidationFailure(propertyName, errorMessage, attemptedValue));
+        var failure = new ValidationFailure(propertyName, errorMessage, attemptedValue)
+        {
+            Severity = ValidatorOptions.Global.Severity,
+        };
+        _ = RecordFailure(ref errors, failure, attemptedValue);
+    }
+
+    /// <summary>
+    /// Runs <see cref="ValidatorConfiguration.OnFailureCreated"/> if configured and appends the failure to <paramref name="errors"/>.
+    /// </summary>
+    public static TFailure? RecordFailure<TFailure>(
+        ref List<TFailure>? errors,
+        TFailure failure,
+        object? attemptedValue)
+        where TFailure : ValidationFailure
+    {
+        var hook = ValidatorOptions.Global.OnFailureCreated;
+        if (hook is not null)
+        {
+            if (hook(failure, null, attemptedValue, null, null) is TFailure updated)
+            {
+                failure = updated;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        errors ??= new List<TFailure>(4);
+        errors.Add(failure);
+        return failure;
+    }
+
+    /// <summary>
+    /// Lazily formats a custom error message template with standard property placeholders.
+    /// </summary>
+    public static string FormatMessage(
+        string template,
+        string propertyName,
+        object? propertyValue,
+        string propertyPath)
+    {
+        var formatter = new MessageFormatter();
+        formatter.AppendPropertyName(propertyName);
+        formatter.AppendPropertyValue(propertyValue);
+        formatter.AppendArgument(MessageFormatter.PropertyPath, propertyPath);
+        return formatter.BuildMessage(template);
+    }
+
+    /// <summary>
+    /// Lazily formats a custom error message template with standard property placeholders and one extra argument.
+    /// </summary>
+    public static string FormatMessage(
+        string template,
+        string propertyName,
+        object? propertyValue,
+        string propertyPath,
+        string arg1Name,
+        object? arg1Value)
+    {
+        var formatter = new MessageFormatter();
+        formatter.AppendPropertyName(propertyName);
+        formatter.AppendPropertyValue(propertyValue);
+        formatter.AppendArgument(MessageFormatter.PropertyPath, propertyPath);
+        formatter.AppendArgument(arg1Name, arg1Value);
+        return formatter.BuildMessage(template);
+    }
+
+    /// <summary>
+    /// Lazily formats a custom error message template with standard property placeholders and two extra arguments.
+    /// </summary>
+    public static string FormatMessage(
+        string template,
+        string propertyName,
+        object? propertyValue,
+        string propertyPath,
+        string arg1Name,
+        object? arg1Value,
+        string arg2Name,
+        object? arg2Value)
+    {
+        var formatter = new MessageFormatter();
+        formatter.AppendPropertyName(propertyName);
+        formatter.AppendPropertyValue(propertyValue);
+        formatter.AppendArgument(MessageFormatter.PropertyPath, propertyPath);
+        formatter.AppendArgument(arg1Name, arg1Value);
+        formatter.AppendArgument(arg2Name, arg2Value);
+        return formatter.BuildMessage(template);
+    }
+
+    /// <summary>
+    /// Lazily formats a custom error message template with standard property placeholders and three extra arguments.
+    /// </summary>
+    public static string FormatMessage(
+        string template,
+        string propertyName,
+        object? propertyValue,
+        string propertyPath,
+        string arg1Name,
+        object? arg1Value,
+        string arg2Name,
+        object? arg2Value,
+        string arg3Name,
+        object? arg3Value)
+    {
+        var formatter = new MessageFormatter();
+        formatter.AppendPropertyName(propertyName);
+        formatter.AppendPropertyValue(propertyValue);
+        formatter.AppendArgument(MessageFormatter.PropertyPath, propertyPath);
+        formatter.AppendArgument(arg1Name, arg1Value);
+        formatter.AppendArgument(arg2Name, arg2Value);
+        formatter.AppendArgument(arg3Name, arg3Value);
+        return formatter.BuildMessage(template);
     }
 
     /// <summary>

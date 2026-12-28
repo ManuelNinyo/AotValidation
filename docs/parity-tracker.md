@@ -2,6 +2,7 @@
 
 **Pinned Reference:** `FluentValidation/FluentValidation` tag **`12.2.0`** (commit SHA `299ef377bde844af7d28b7aa21786a6853f930e3`)
 **Reference Location:** `reference/FluentValidation.Tests/` (excluded from solution, formatting, analyzers, and CodeQL)
+**Permanent Limitations:** See [Incompatibilities & Limitations](https://github.com/ManuelNinyo/AotValidation/blob/main/docs/incompatibilities.md) for patterns incompatible by design under Native AOT and compile-time interception.
 
 ## Legend
 - `[ ]` Not started
@@ -13,7 +14,7 @@
 | Milestone | Theme | Issues | Status |
 | --- | --- | --- | --- |
 | `v0.1.0` | Foundation, Core Engine & Sync Interceptors | 6 | Completed |
-| `v0.2.0` | Advanced Rules, Strings, Formatting & Compatibility Bridge | 6 | Planned |
+| `v0.2.0` | Advanced Rules, Strings, Formatting & Compatibility Bridge | 6 | Completed |
 | `v0.3.0` | Composition, Conditionals, Collections & Polymorphism | 6 | Planned |
 | `v0.4.0` | Async Validation, Localization & Ecosystem | 6 | Planned |
 | `v1.0.0` | Complete Parity, Diagnostics, Benchmarks & API Freeze | 5 | Planned |
@@ -61,38 +62,38 @@
 ## v0.2.0 — Advanced Rules, Strings, Formatting & Compatibility Bridge
 
 ### 7. String, regex, and format validators
-- [ ] `EmailValidatorTests.cs`
-- [ ] `CreditCardValidatorTests.cs`
-- [ ] `RegularExpressionValidatorTests.cs`
+- [x] `EmailValidatorTests.cs` (`EmailAddress` with `EmailValidationMode.AspNetCoreCompatible` span checks and `EmailValidationMode.Net4xRegex` `[GeneratedRegex]`, 0 B happy path)
+- [x] `CreditCardValidatorTests.cs` (`CreditCard` via `SearchValues<char>` and span-based Luhn validation, 0 B happy path)
+- [x] `RegularExpressionValidatorTests.cs` (`Matches` across all 6 overloads, hoisted static `Regex` for constant patterns, `[GeneratedRegex]` static methods, `RegularExpression` placeholder, 0 B happy path)
 
 ### 8. Numeric precision and enum validators
-- [ ] `PrecisionScaleValidatorTests.cs`
-- [ ] `EnumValidatorTests.cs`
-- [ ] `StringEnumValidatorTests.cs`
+- [x] `PrecisionScaleValidatorTests.cs` (`PrecisionScale(precision, scale, ignoreTrailingZeros)` for `decimal`/`decimal?` via `decimal.GetBits` + `UInt128`, 0 B happy path)
+- [x] `EnumValidatorTests.cs` (`IsInEnum` with compile-time switch tables and zero-reflection `[Flags]` bitmask helpers, 0 B happy path)
+- [x] `StringEnumValidatorTests.cs` (`IsEnumName(enumType, caseSensitive)` with compile-time case-sensitive/insensitive lookups, no `Enum.IsDefined`, 0 B happy path)
 
 ### 9. Custom predicates and Custom() rules
-- [ ] `PredicateValidatorTester.cs`
-- [ ] `CustomValidatorTester.cs`
+- [x] `PredicateValidatorTester.cs` (`Must` 1/2/3-parameter overloads, static lambda inlining, zero closures, `AOTV003` diagnostic for captured runtime state, 0 B happy path)
+- [x] `CustomValidatorTester.cs` (`Custom` with `IValidationContext` / `ValidationContext<T>` and thread-local context pooling, 0 B happy path)
 
 ### 10. Messages, formatter, severity, state, and hooks
-- [ ] `CustomMessageFormatTester.cs`
-- [ ] `MessageFormatterTests.cs`
-- [ ] `UserSeverityTester.cs`
-- [ ] `UserStateTester.cs`
-- [ ] `OnFailureHookTester.cs`
+- [x] `CustomMessageFormatTester.cs` (`WithMessage`, `WithErrorCode`, `WithName`, `OverridePropertyName`, lazy failure-only formatting, 0 B happy path)
+- [x] `MessageFormatterTests.cs` (`AotValidation.Internal.MessageFormatter` span-based placeholder & format-specifier formatting)
+- [x] `UserSeverityTester.cs` (`WithSeverity` constant and lambda overloads, `ValidatorOptions.Global.Severity`)
+- [x] `UserStateTester.cs` (`WithState` lambda overloads)
+- [x] `OnFailureHookTester.cs` (`OnFailure` 1/2/3-parameter overloads and `ValidatorOptions.Global.OnFailureCreated`)
 
 ### 11. Rule builder chaining, cascading, and dependencies
-- [ ] `RuleBuilderTests.cs`
-- [ ] `ChainingValidatorsTester.cs`
-- [ ] `ChainedValidationTester.cs`
-- [ ] `CascadingFailuresTester.cs`
-- [ ] `RuleDependencyTests.cs`
-- [ ] `DefaultValidatorExtensionTester.cs`
-- [ ] `ExtensionTester.cs`
+- [x] `RuleBuilderTests.cs`
+- [x] `ChainingValidatorsTester.cs`
+- [x] `ChainedValidationTester.cs`
+- [x] `CascadingFailuresTester.cs` (`CascadeMode.Continue` / `CascadeMode.Stop`, `ClassLevelCascadeMode`, `RuleLevelCascadeMode`, `.Cascade(...)`, `ValidatorOptions.Global.Default*CascadeMode`, lowered to early branches)
+- [x] `RuleDependencyTests.cs` (`.DependentRules(...)`)
+- [x] `DefaultValidatorExtensionTester.cs`
+- [x] `ExtensionTester.cs`
 
 ### 12. Drop-in bridge package and JSON serialization
-- [ ] `JsonSerializationTests.cs`
-- [~] `AotValidation.FluentValidation` bootstrap bridge package
+- [x] `JsonSerializationTests.cs` (AOT-safe `AotValidationJsonSerializerContext`, `ValidationResultJsonConverter`, `ValidationFailureJsonConverter`, and `FluentValidationJsonSerializerContext` with zero reflection)
+- [x] `AotValidation.FluentValidation` drop-in compatibility bridge (`AotValidation.Bridge` NuGet package with full M1 + M2 parity)
 
 ---
 

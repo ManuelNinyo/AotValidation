@@ -22,27 +22,43 @@ internal static class ComparisonRuleEmitter
     public static void EmitStaticComparerFields(StringBuilder sb, ValidatorModel validator)
     {
         var fieldIndex = 0;
-        foreach (var propRule in validator.PropertyRules)
+        EmitStaticComparerFieldsForRules(sb, validator.SafeIdentifier, validator.PropertyRules, ref fieldIndex);
+    }
+
+    private static void EmitStaticComparerFieldsForRules(
+        StringBuilder sb,
+        string safeValidatorId,
+        EquatableArray<PropertyRuleModel> propertyRules,
+        ref int fieldIndex)
+    {
+        foreach (var propRule in propertyRules)
         {
             foreach (var rule in propRule.Rules)
             {
                 if (rule.Comparison is { ComparerRequiresStaticField: true, ComparerExpression: not null, ComparerTypeFqn: not null } cmp)
                 {
-                    sb.AppendLine($"        private static readonly {cmp.ComparerTypeFqn} s_comparer_{validator.SafeIdentifier}_{fieldIndex} = {cmp.ComparerExpression};");
+                    sb.AppendLine($"        private static readonly {cmp.ComparerTypeFqn} s_comparer_{safeValidatorId}_{fieldIndex} = {cmp.ComparerExpression};");
                 }
 
                 fieldIndex++;
+            }
+
+            if (propRule.DependentRules.Length > 0)
+            {
+                EmitStaticComparerFieldsForRules(sb, safeValidatorId, propRule.DependentRules, ref fieldIndex);
             }
         }
     }
 
     public static void EmitRuleCheck(
         StringBuilder sb,
+        string indent,
         ValidatorModel validator,
         PropertyRuleModel propRule,
         RuleCallModel rule,
         int ruleIndex,
-        string failureType)
+        string failureType,
+        string? cascadeStopStatement)
     {
         if (rule.Comparison is not { } cmp)
         {
@@ -56,23 +72,34 @@ internal static class ComparisonRuleEmitter
             : cmp.ComparerExpression;
 
         var condition = BuildFailureCondition(rule.Kind, cmp, "__prop", compareExpr, comparerRef);
-        var messageExpr = BuildErrorMessageExpression(rule.Kind, propRule.PropertyName, cmp, compareExpr);
+        var messageExpr = BuildErrorMessageExpression(rule.Kind, validator, propRule, cmp, compareExpr);
         var errorCode = GetErrorCode(rule.Kind);
-        var propertyNameLiteral = SymbolDisplay.FormatLiteral(propRule.PropertyName, quote: true);
+        var extraArgs = $"\"ComparisonValue\", ({compareExpr})";
 
-        sb.AppendLine("            {");
-        sb.AppendLine($"                var __prop = {propRule.ValueAccessExpression};");
+        sb.Append(indent).AppendLine("{");
+        var inner = indent + "    ";
+        sb.Append(inner).AppendLine($"var __prop = {propRule.ValueAccessExpression};");
         if (isPropertyOperand)
         {
-            sb.AppendLine($"                var __cmp = instance.{cmp.OperandExpression};");
+            sb.Append(inner).AppendLine($"var __cmp = instance.{cmp.OperandExpression};");
         }
 
-        sb.AppendLine($"                if ({condition})");
-        sb.AppendLine("                {");
-        sb.AppendLine($"                    errors ??= new global::System.Collections.Generic.List<{failureType}>(4);");
-        sb.AppendLine($"                    errors.Add(new {failureType}({propertyNameLiteral}, {messageExpr}, __prop) {{ ErrorCode = \"{errorCode}\" }});");
-        sb.AppendLine("                }");
-        sb.AppendLine("            }");
+        sb.Append(inner).AppendLine($"if ({condition})");
+        sb.Append(inner).AppendLine("{");
+        FailureEmitter.EmitFailure(
+            sb,
+            inner + "    ",
+            validator,
+            propRule,
+            rule,
+            "__prop",
+            messageExpr,
+            errorCode,
+            failureType,
+            extraArgs,
+            cascadeStopStatement);
+        sb.Append(inner).AppendLine("}");
+        sb.Append(indent).AppendLine("}");
     }
 
     private static string BuildFailureCondition(
@@ -159,11 +186,11 @@ internal static class ComparisonRuleEmitter
 
     private static string BuildErrorMessageExpression(
         RuleKind kind,
-        string propertyName,
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
         ComparisonRuleModel cmp,
         string compareExpr)
     {
-        var displayName = SplitPascalCase(propertyName);
         var verb = kind switch
         {
             RuleKind.Equal => "must be equal to",
@@ -175,16 +202,26 @@ internal static class ComparisonRuleEmitter
             _ => throw new InvalidOperationException($"Unexpected rule kind: {kind}"),
         };
 
-        if (cmp.StaticMessageLiteral is not null)
+        if (FailureEmitter.HasStaticDisplayName(propRule, out var staticDisplay))
         {
-            var fullMessage = $"'{displayName}' {verb} '{cmp.StaticMessageLiteral}'.";
-            return SymbolDisplay.FormatLiteral(fullMessage, quote: true);
+            if (cmp.StaticMessageLiteral is not null)
+            {
+                var fullMessage = $"'{staticDisplay}' {verb} '{cmp.StaticMessageLiteral}'.";
+                return SymbolDisplay.FormatLiteral(fullMessage, quote: true);
+            }
+
+            var escapedDisplayName = EscapeInterpolatedText(staticDisplay);
+            return $"$\"'{escapedDisplayName}' {verb} '{{({compareExpr})}}'.\"";
         }
 
-        // Use interpolated string on the failure path so runtime values and CultureInfo.CurrentCulture formatting match FluentValidation.
-        // Parenthesize compareExpr so colons (e.g., global::) are not parsed as interpolation format specifiers.
-        var escapedDisplayName = EscapeInterpolatedText(displayName);
-        return $"$\"'{escapedDisplayName}' {verb} '{{({compareExpr})}}'.\"";
+        var displayExpr = FailureEmitter.GetDisplayNameExpression(validator, propRule, "__prop");
+        if (cmp.StaticMessageLiteral is not null)
+        {
+            var escapedCompare = EscapeInterpolatedText(cmp.StaticMessageLiteral);
+            return $"$\"'{{({displayExpr})}}' {verb} '{escapedCompare}'.\"";
+        }
+
+        return $"$\"'{{({displayExpr})}}' {verb} '{{({compareExpr})}}'.\"";
     }
 
     private static string GetErrorCode(RuleKind kind)
@@ -199,33 +236,6 @@ internal static class ComparisonRuleEmitter
             RuleKind.LessThanOrEqualTo => "LessThanOrEqualValidator",
             _ => throw new InvalidOperationException($"Unexpected rule kind: {kind}"),
         };
-    }
-
-    internal static string SplitPascalCase(string input)
-    {
-        if (string.IsNullOrEmpty(input))
-        {
-            return input;
-        }
-
-        var sb = new StringBuilder(input.Length + 4);
-        for (var i = 0; i < input.Length; i++)
-        {
-            var current = input[i];
-            if (i > 0 && char.IsUpper(current) && !char.IsWhiteSpace(input[i - 1]))
-            {
-                var prevIsUpper = char.IsUpper(input[i - 1]);
-                var nextIsLower = i + 1 < input.Length && char.IsLower(input[i + 1]);
-                if (!prevIsUpper || nextIsLower)
-                {
-                    sb.Append(' ');
-                }
-            }
-
-            sb.Append(current);
-        }
-
-        return sb.ToString();
     }
 
     private static string EscapeInterpolatedText(string text)

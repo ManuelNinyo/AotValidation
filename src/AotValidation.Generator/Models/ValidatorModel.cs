@@ -38,6 +38,14 @@ internal enum RuleKind
     GreaterThanOrEqualTo,
     LessThan,
     LessThanOrEqualTo,
+    EmailAddress,
+    CreditCard,
+    Matches,
+    PrecisionScale,
+    IsInEnum,
+    IsEnumName,
+    Must,
+    Custom,
 }
 
 internal enum OperandKind
@@ -49,6 +57,38 @@ internal enum OperandKind
     HoistedStatic,
 }
 
+internal enum CascadeModeKind
+{
+    Unspecified = 0,
+    Continue = 1,
+    Stop = 2,
+}
+
+internal enum OptionExpressionKind
+{
+    None = 0,
+    ConstantString = 1,
+    ConstantSeverity = 2,
+    InlineExpression = 3,
+    BlockLambda = 4,
+}
+
+internal sealed record LambdaExpressionModel(
+    OptionExpressionKind Kind,
+    string Code,
+    int ParameterCount = 0,
+    string? Parameter0Name = null,
+    string? Parameter1Name = null,
+    string? Parameter2Name = null,
+    string? ReturnTypeFqn = null);
+
+internal sealed record RuleOptionsModel(
+    LambdaExpressionModel? CustomMessage = null,
+    string? CustomErrorCode = null,
+    LambdaExpressionModel? CustomSeverity = null,
+    LambdaExpressionModel? CustomState = null,
+    EquatableArray<LambdaExpressionModel> OnFailureCallbacks = default);
+
 internal sealed record RuleOperand(
     OperandKind Kind,
     string Expression,
@@ -59,7 +99,11 @@ internal sealed record RuleCallModel(
     RuleOperand? FirstOperand,
     RuleOperand? SecondOperand,
     RuleOperand? ComparerOperand,
-    ComparisonRuleModel? Comparison = null);
+    ComparisonRuleModel? Comparison = null,
+    RuleOptionsModel? Options = null,
+    StringFormatRuleModel? StringFormat = null,
+    NumericEnumRuleModel? NumericEnum = null,
+    PredicateRuleModel? Predicate = null);
 
 internal sealed record PropertyRuleModel(
     string PropertyName,
@@ -69,14 +113,20 @@ internal sealed record PropertyRuleModel(
     string TypeFullyQualifiedName,
     string? ElementOrUnderlyingTypeName,
     bool SupportsDirectComparison,
-    EquatableArray<RuleCallModel> Rules);
+    EquatableArray<RuleCallModel> Rules,
+    LambdaExpressionModel? CustomDisplayName = null,
+    string? OverridePropertyName = null,
+    CascadeModeKind CascadeModeOverride = CascadeModeKind.Unspecified,
+    EquatableArray<PropertyRuleModel> DependentRules = default);
 
 internal sealed record ValidatorModel(
     string FullyQualifiedName,
     string SafeIdentifier,
     string TargetTypeFullyQualifiedName,
     bool IsBridge,
-    EquatableArray<PropertyRuleModel> PropertyRules);
+    EquatableArray<PropertyRuleModel> PropertyRules,
+    CascadeModeKind ClassLevelCascadeMode = CascadeModeKind.Unspecified,
+    CascadeModeKind RuleLevelCascadeMode = CascadeModeKind.Unspecified);
 
 internal sealed record ValidatorExtraction(
     ValidatorModel Model,

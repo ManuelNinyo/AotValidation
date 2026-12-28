@@ -115,7 +115,7 @@ internal static class NullRangeRuleParser
 
         segments.Reverse();
         var propertyPath = string.Join(".", segments);
-        var valueAccess = "instance." + FormatMemberAccessPath(segments);
+        var valueAccess = "instance." + FormatMemberAccessPath(segments, suppressNullOnIntermediates: true);
         targetInfo = CreateTargetInfo(propertyPath, valueAccess, leafType);
         return true;
     }
@@ -642,14 +642,20 @@ internal static class NullRangeRuleParser
         return true;
     }
 
-    private static string FormatMemberAccessPath(List<string> segments)
+    private static string FormatMemberAccessPath(List<string> segments, bool suppressNullOnIntermediates = false)
     {
         var escaped = new string[segments.Count];
         for (var i = 0; i < segments.Count; i++)
         {
-            escaped[i] = SyntaxFacts.GetKeywordKind(segments[i]) != SyntaxKind.None
+            var segment = SyntaxFacts.GetKeywordKind(segments[i]) != SyntaxKind.None
                 ? "@" + segments[i]
                 : segments[i];
+            if (suppressNullOnIntermediates && i < segments.Count - 1)
+            {
+                segment += "!";
+            }
+
+            escaped[i] = segment;
         }
 
         return string.Join(".", escaped);

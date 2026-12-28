@@ -1,4 +1,5 @@
 using System.Text;
+using AotValidation.Generator.Emission;
 using AotValidation.Generator.Models;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -14,17 +15,7 @@ internal static class NullRangeRuleEmitter
         var hoistedNames = new Dictionary<string, string>(StringComparer.Ordinal);
         var counter = 0;
 
-        for (var p = 0; p < validator.PropertyRules.Length; p++)
-        {
-            var propRule = validator.PropertyRules[p];
-            for (var r = 0; r < propRule.Rules.Length; r++)
-            {
-                var rule = propRule.Rules[r];
-                HoistIfNeeded(sb, validator.SafeIdentifier, rule.FirstOperand, hoistedNames, ref counter);
-                HoistIfNeeded(sb, validator.SafeIdentifier, rule.SecondOperand, hoistedNames, ref counter);
-                HoistIfNeeded(sb, validator.SafeIdentifier, rule.ComparerOperand, hoistedNames, ref counter);
-            }
-        }
+        EmitHoistedFieldsForRules(sb, validator.SafeIdentifier, validator.PropertyRules, hoistedNames, ref counter);
 
         if (counter > 0)
         {
@@ -34,24 +25,28 @@ internal static class NullRangeRuleEmitter
         return hoistedNames;
     }
 
-    public static void EmitPropertyRule(
+    private static void EmitHoistedFieldsForRules(
         StringBuilder sb,
-        PropertyRuleModel propRule,
-        int propertyIndex,
-        string failureType,
-        Dictionary<string, string> hoistedNames)
+        string safeValidatorId,
+        EquatableArray<PropertyRuleModel> propertyRules,
+        Dictionary<string, string> hoistedNames,
+        ref int counter)
     {
-        if (!NeedsLocalVariableForNullRange(propRule))
+        for (var p = 0; p < propertyRules.Length; p++)
         {
-            return;
-        }
+            var propRule = propertyRules[p];
+            for (var r = 0; r < propRule.Rules.Length; r++)
+            {
+                var rule = propRule.Rules[r];
+                HoistIfNeeded(sb, safeValidatorId, rule.FirstOperand, hoistedNames, ref counter);
+                HoistIfNeeded(sb, safeValidatorId, rule.SecondOperand, hoistedNames, ref counter);
+                HoistIfNeeded(sb, safeValidatorId, rule.ComparerOperand, hoistedNames, ref counter);
+            }
 
-        var localName = $"__val_{propertyIndex}";
-        sb.AppendLine($"            var {localName} = {propRule.ValueAccessExpression};");
-
-        for (var i = 0; i < propRule.Rules.Length; i++)
-        {
-            EmitRuleCheck(sb, propRule, propRule.Rules[i], localName, failureType, hoistedNames);
+            if (propRule.DependentRules.Length > 0)
+            {
+                EmitHoistedFieldsForRules(sb, safeValidatorId, propRule.DependentRules, hoistedNames, ref counter);
+            }
         }
     }
 
@@ -60,7 +55,7 @@ internal static class NullRangeRuleEmitter
         for (var i = 0; i < propRule.Rules.Length; i++)
         {
             var rule = propRule.Rules[i];
-            if (rule.Comparison is not null)
+            if (rule.Comparison is not null || rule.Predicate is not null)
             {
                 continue;
             }
@@ -111,52 +106,62 @@ internal static class NullRangeRuleEmitter
 
     internal static void EmitRuleCheck(
         StringBuilder sb,
+        string indent,
+        ValidatorModel validator,
         PropertyRuleModel propRule,
         RuleCallModel rule,
         string localName,
         string failureType,
-        Dictionary<string, string> hoistedNames)
+        Dictionary<string, string> hoistedNames,
+        string? cascadeStopStatement)
     {
         switch (rule.Kind)
         {
             case RuleKind.NotNull:
-                EmitNotNull(sb, propRule, localName, failureType);
+                EmitNotNull(sb, indent, validator, propRule, rule, localName, failureType, cascadeStopStatement);
                 break;
             case RuleKind.Null:
-                EmitNull(sb, propRule, localName, failureType);
+                EmitNull(sb, indent, validator, propRule, rule, localName, failureType, cascadeStopStatement);
                 break;
             case RuleKind.NotEmpty:
-                EmitNotEmpty(sb, propRule, localName, failureType);
+                EmitNotEmpty(sb, indent, validator, propRule, rule, localName, failureType, cascadeStopStatement);
                 break;
             case RuleKind.Empty:
-                EmitEmpty(sb, propRule, localName, failureType);
+                EmitEmpty(sb, indent, validator, propRule, rule, localName, failureType, cascadeStopStatement);
                 break;
             case RuleKind.Length:
-                EmitLength(sb, propRule, rule, localName, failureType, hoistedNames);
+                EmitLength(sb, indent, validator, propRule, rule, localName, failureType, hoistedNames, cascadeStopStatement);
                 break;
             case RuleKind.MinimumLength:
-                EmitMinimumLength(sb, propRule, rule, localName, failureType, hoistedNames);
+                EmitMinimumLength(sb, indent, validator, propRule, rule, localName, failureType, hoistedNames, cascadeStopStatement);
                 break;
             case RuleKind.MaximumLength:
-                EmitMaximumLength(sb, propRule, rule, localName, failureType, hoistedNames);
+                EmitMaximumLength(sb, indent, validator, propRule, rule, localName, failureType, hoistedNames, cascadeStopStatement);
                 break;
             case RuleKind.ExactLength:
-                EmitExactLength(sb, propRule, rule, localName, failureType, hoistedNames);
+                EmitExactLength(sb, indent, validator, propRule, rule, localName, failureType, hoistedNames, cascadeStopStatement);
                 break;
             case RuleKind.InclusiveBetween:
-                EmitBetween(sb, propRule, rule, localName, failureType, hoistedNames, isInclusive: true);
+                EmitBetween(sb, indent, validator, propRule, rule, localName, failureType, hoistedNames, isInclusive: true, cascadeStopStatement);
                 break;
             case RuleKind.ExclusiveBetween:
-                EmitBetween(sb, propRule, rule, localName, failureType, hoistedNames, isInclusive: false);
+                EmitBetween(sb, indent, validator, propRule, rule, localName, failureType, hoistedNames, isInclusive: false, cascadeStopStatement);
                 break;
         }
     }
 
-    private static void EmitNotNull(StringBuilder sb, PropertyRuleModel propRule, string localName, string failureType)
+    private static void EmitNotNull(
+        StringBuilder sb,
+        string indent,
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
+        RuleCallModel rule,
+        string localName,
+        string failureType,
+        string? cascadeStopStatement)
     {
         if (IsNonNullableValueType(propRule.TypeKind))
         {
-            // Non-nullable value types can never be null; NotNull always passes.
             return;
         }
 
@@ -164,18 +169,25 @@ internal static class NullRangeRuleEmitter
             ? $"!{localName}.HasValue"
             : $"{localName} is null";
 
-        var messageExpr = FormatStringLiteral($"'{propRule.DisplayName}' must not be empty.");
-        EmitConditionalFailure(sb, condition, propRule.PropertyName, messageExpr, localName, "NotNullValidator", failureType);
+        var messageExpr = BuildSimpleDefaultMessage(validator, propRule, localName, "must not be empty.");
+        EmitConditionalFailure(sb, indent, condition, validator, propRule, rule, localName, messageExpr, "NotNullValidator", failureType, null, cascadeStopStatement);
     }
 
-    private static void EmitNull(StringBuilder sb, PropertyRuleModel propRule, string localName, string failureType)
+    private static void EmitNull(
+        StringBuilder sb,
+        string indent,
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
+        RuleCallModel rule,
+        string localName,
+        string failureType,
+        string? cascadeStopStatement)
     {
-        var messageExpr = FormatStringLiteral($"'{propRule.DisplayName}' must be empty.");
+        var messageExpr = BuildSimpleDefaultMessage(validator, propRule, localName, "must be empty.");
 
         if (IsNonNullableValueType(propRule.TypeKind))
         {
-            // Non-nullable value types are never null; Null always fails (matching FluentValidation).
-            EmitUnconditionalFailure(sb, propRule.PropertyName, messageExpr, localName, "NullValidator", failureType);
+            FailureEmitter.EmitFailure(sb, indent, validator, propRule, rule, localName, messageExpr, "NullValidator", failureType, null, cascadeStopStatement);
             return;
         }
 
@@ -183,92 +195,127 @@ internal static class NullRangeRuleEmitter
             ? $"{localName}.HasValue"
             : $"{localName} is not null";
 
-        EmitConditionalFailure(sb, condition, propRule.PropertyName, messageExpr, localName, "NullValidator", failureType);
+        EmitConditionalFailure(sb, indent, condition, validator, propRule, rule, localName, messageExpr, "NullValidator", failureType, null, cascadeStopStatement);
     }
 
-    private static void EmitNotEmpty(StringBuilder sb, PropertyRuleModel propRule, string localName, string failureType)
+    private static void EmitNotEmpty(
+        StringBuilder sb,
+        string indent,
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
+        RuleCallModel rule,
+        string localName,
+        string failureType,
+        string? cascadeStopStatement)
     {
         var condition = BuildIsEmptyExpression(propRule, localName);
-        var messageExpr = FormatStringLiteral($"'{propRule.DisplayName}' must not be empty.");
-        EmitConditionalFailure(sb, condition, propRule.PropertyName, messageExpr, localName, "NotEmptyValidator", failureType);
+        var messageExpr = BuildSimpleDefaultMessage(validator, propRule, localName, "must not be empty.");
+        EmitConditionalFailure(sb, indent, condition, validator, propRule, rule, localName, messageExpr, "NotEmptyValidator", failureType, null, cascadeStopStatement);
     }
 
-    private static void EmitEmpty(StringBuilder sb, PropertyRuleModel propRule, string localName, string failureType)
+    private static void EmitEmpty(
+        StringBuilder sb,
+        string indent,
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
+        RuleCallModel rule,
+        string localName,
+        string failureType,
+        string? cascadeStopStatement)
     {
         var condition = BuildIsNotEmptyExpression(propRule, localName);
-        var messageExpr = FormatStringLiteral($"'{propRule.DisplayName}' must be empty.");
-        EmitConditionalFailure(sb, condition, propRule.PropertyName, messageExpr, localName, "EmptyValidator", failureType);
+        var messageExpr = BuildSimpleDefaultMessage(validator, propRule, localName, "must be empty.");
+        EmitConditionalFailure(sb, indent, condition, validator, propRule, rule, localName, messageExpr, "EmptyValidator", failureType, null, cascadeStopStatement);
     }
 
     private static void EmitLength(
         StringBuilder sb,
-        PropertyRuleModel propRule,
-        RuleCallModel rule,
-        string localName,
-        string failureType,
-        Dictionary<string, string> hoistedNames)
-    {
-        var minExpr = ResolveOperandExpression(rule.FirstOperand!, hoistedNames);
-        var maxExpr = ResolveOperandExpression(rule.SecondOperand!, hoistedNames);
-        var condition = $"global::AotValidation.Internal.RangeValidationHelpers.FailsLength({localName}, {minExpr}, {maxExpr})";
-        var escapedDisplay = EscapeInterpolatedText(propRule.DisplayName);
-        var messageExpr = $"$\"'{escapedDisplay}' must be between {{{minExpr}}} and {{{maxExpr}}} characters. You entered {{{localName}!.Length}} characters.\"";
-        EmitConditionalFailure(sb, condition, propRule.PropertyName, messageExpr, localName, "LengthValidator", failureType);
-    }
-
-    private static void EmitMinimumLength(
-        StringBuilder sb,
-        PropertyRuleModel propRule,
-        RuleCallModel rule,
-        string localName,
-        string failureType,
-        Dictionary<string, string> hoistedNames)
-    {
-        var minExpr = ResolveOperandExpression(rule.FirstOperand!, hoistedNames);
-        var condition = $"global::AotValidation.Internal.RangeValidationHelpers.FailsMinimumLength({localName}, {minExpr})";
-        var escapedDisplay = EscapeInterpolatedText(propRule.DisplayName);
-        var messageExpr = $"$\"The length of '{escapedDisplay}' must be at least {{{minExpr}}} characters. You entered {{{localName}!.Length}} characters.\"";
-        EmitConditionalFailure(sb, condition, propRule.PropertyName, messageExpr, localName, "MinimumLengthValidator", failureType);
-    }
-
-    private static void EmitMaximumLength(
-        StringBuilder sb,
-        PropertyRuleModel propRule,
-        RuleCallModel rule,
-        string localName,
-        string failureType,
-        Dictionary<string, string> hoistedNames)
-    {
-        var maxExpr = ResolveOperandExpression(rule.FirstOperand!, hoistedNames);
-        var condition = $"global::AotValidation.Internal.RangeValidationHelpers.FailsMaximumLength({localName}, {maxExpr})";
-        var escapedDisplay = EscapeInterpolatedText(propRule.DisplayName);
-        var messageExpr = $"$\"The length of '{escapedDisplay}' must be {{{maxExpr}}} characters or fewer. You entered {{{localName}!.Length}} characters.\"";
-        EmitConditionalFailure(sb, condition, propRule.PropertyName, messageExpr, localName, "MaximumLengthValidator", failureType);
-    }
-
-    private static void EmitExactLength(
-        StringBuilder sb,
-        PropertyRuleModel propRule,
-        RuleCallModel rule,
-        string localName,
-        string failureType,
-        Dictionary<string, string> hoistedNames)
-    {
-        var exactExpr = ResolveOperandExpression(rule.FirstOperand!, hoistedNames);
-        var condition = $"global::AotValidation.Internal.RangeValidationHelpers.FailsExactLength({localName}, {exactExpr})";
-        var escapedDisplay = EscapeInterpolatedText(propRule.DisplayName);
-        var messageExpr = $"$\"'{escapedDisplay}' must be {{{exactExpr}}} characters in length. You entered {{{localName}!.Length}} characters.\"";
-        EmitConditionalFailure(sb, condition, propRule.PropertyName, messageExpr, localName, "ExactLengthValidator", failureType);
-    }
-
-    private static void EmitBetween(
-        StringBuilder sb,
+        string indent,
+        ValidatorModel validator,
         PropertyRuleModel propRule,
         RuleCallModel rule,
         string localName,
         string failureType,
         Dictionary<string, string> hoistedNames,
-        bool isInclusive)
+        string? cascadeStopStatement)
+    {
+        var minExpr = ResolveOperandExpression(rule.FirstOperand!, hoistedNames);
+        var maxExpr = ResolveOperandExpression(rule.SecondOperand!, hoistedNames);
+        var condition = $"global::AotValidation.Internal.RangeValidationHelpers.FailsLength({localName}, {minExpr}, {maxExpr})";
+        var displayPart = FormatDisplayNameForInterpolation(validator, propRule, localName);
+        var messageExpr = $"$\"'{displayPart}' must be between {{{minExpr}}} and {{{maxExpr}}} characters. You entered {{{localName}!.Length}} characters.\"";
+        var extraArgs = $"\"MinLength\", {minExpr}, \"MaxLength\", {maxExpr}, \"TotalLength\", {localName}!.Length";
+        EmitConditionalFailure(sb, indent, condition, validator, propRule, rule, localName, messageExpr, "LengthValidator", failureType, extraArgs, cascadeStopStatement);
+    }
+
+    private static void EmitMinimumLength(
+        StringBuilder sb,
+        string indent,
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
+        RuleCallModel rule,
+        string localName,
+        string failureType,
+        Dictionary<string, string> hoistedNames,
+        string? cascadeStopStatement)
+    {
+        var minExpr = ResolveOperandExpression(rule.FirstOperand!, hoistedNames);
+        var condition = $"global::AotValidation.Internal.RangeValidationHelpers.FailsMinimumLength({localName}, {minExpr})";
+        var displayPart = FormatDisplayNameForInterpolation(validator, propRule, localName);
+        var messageExpr = $"$\"The length of '{displayPart}' must be at least {{{minExpr}}} characters. You entered {{{localName}!.Length}} characters.\"";
+        var extraArgs = $"\"MinLength\", {minExpr}, \"MaxLength\", -1, \"TotalLength\", {localName}!.Length";
+        EmitConditionalFailure(sb, indent, condition, validator, propRule, rule, localName, messageExpr, "MinimumLengthValidator", failureType, extraArgs, cascadeStopStatement);
+    }
+
+    private static void EmitMaximumLength(
+        StringBuilder sb,
+        string indent,
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
+        RuleCallModel rule,
+        string localName,
+        string failureType,
+        Dictionary<string, string> hoistedNames,
+        string? cascadeStopStatement)
+    {
+        var maxExpr = ResolveOperandExpression(rule.FirstOperand!, hoistedNames);
+        var condition = $"global::AotValidation.Internal.RangeValidationHelpers.FailsMaximumLength({localName}, {maxExpr})";
+        var displayPart = FormatDisplayNameForInterpolation(validator, propRule, localName);
+        var messageExpr = $"$\"The length of '{displayPart}' must be {{{maxExpr}}} characters or fewer. You entered {{{localName}!.Length}} characters.\"";
+        var extraArgs = $"\"MinLength\", 0, \"MaxLength\", {maxExpr}, \"TotalLength\", {localName}!.Length";
+        EmitConditionalFailure(sb, indent, condition, validator, propRule, rule, localName, messageExpr, "MaximumLengthValidator", failureType, extraArgs, cascadeStopStatement);
+    }
+
+    private static void EmitExactLength(
+        StringBuilder sb,
+        string indent,
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
+        RuleCallModel rule,
+        string localName,
+        string failureType,
+        Dictionary<string, string> hoistedNames,
+        string? cascadeStopStatement)
+    {
+        var exactExpr = ResolveOperandExpression(rule.FirstOperand!, hoistedNames);
+        var condition = $"global::AotValidation.Internal.RangeValidationHelpers.FailsExactLength({localName}, {exactExpr})";
+        var displayPart = FormatDisplayNameForInterpolation(validator, propRule, localName);
+        var messageExpr = $"$\"'{displayPart}' must be {{{exactExpr}}} characters in length. You entered {{{localName}!.Length}} characters.\"";
+        var extraArgs = $"\"MinLength\", {exactExpr}, \"MaxLength\", {exactExpr}, \"TotalLength\", {localName}!.Length";
+        EmitConditionalFailure(sb, indent, condition, validator, propRule, rule, localName, messageExpr, "ExactLengthValidator", failureType, extraArgs, cascadeStopStatement);
+    }
+
+    private static void EmitBetween(
+        StringBuilder sb,
+        string indent,
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
+        RuleCallModel rule,
+        string localName,
+        string failureType,
+        Dictionary<string, string> hoistedNames,
+        bool isInclusive,
+        string? cascadeStopStatement)
     {
         var fromExpr = ResolveOperandExpression(rule.FirstOperand!, hoistedNames);
         var toExpr = ResolveOperandExpression(rule.SecondOperand!, hoistedNames);
@@ -277,12 +324,42 @@ internal static class NullRangeRuleEmitter
             : null;
 
         var condition = BuildBetweenCondition(propRule, localName, fromExpr, toExpr, comparerExpr, isInclusive);
-        var escapedDisplay = EscapeInterpolatedText(propRule.DisplayName);
+        var displayPart = FormatDisplayNameForInterpolation(validator, propRule, localName);
         var suffix = isInclusive ? string.Empty : " (exclusive)";
-        var messageExpr = $"$\"'{escapedDisplay}' must be between {{({fromExpr})}} and {{({toExpr})}}{suffix}. You entered {{{localName}}}.\"";
+        var messageExpr = $"$\"'{displayPart}' must be between {{({fromExpr})}} and {{({toExpr})}}{suffix}. You entered {{{localName}}}.\"";
         var errorCode = isInclusive ? "InclusiveBetweenValidator" : "ExclusiveBetweenValidator";
+        var extraArgs = $"\"From\", ({fromExpr}), \"To\", ({toExpr})";
 
-        EmitConditionalFailure(sb, condition, propRule.PropertyName, messageExpr, localName, errorCode, failureType);
+        EmitConditionalFailure(sb, indent, condition, validator, propRule, rule, localName, messageExpr, errorCode, failureType, extraArgs, cascadeStopStatement);
+    }
+
+    private static string BuildSimpleDefaultMessage(
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
+        string localName,
+        string suffix)
+    {
+        if (FailureEmitter.HasStaticDisplayName(propRule, out var staticDisplay))
+        {
+            return FormatStringLiteral($"'{staticDisplay}' {suffix}");
+        }
+
+        var displayExpr = FailureEmitter.GetDisplayNameExpression(validator, propRule, localName);
+        return $"$\"'{{({displayExpr})}}' {suffix}\"";
+    }
+
+    private static string FormatDisplayNameForInterpolation(
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
+        string localName)
+    {
+        if (FailureEmitter.HasStaticDisplayName(propRule, out var staticDisplay))
+        {
+            return EscapeInterpolatedText(staticDisplay);
+        }
+
+        var displayExpr = FailureEmitter.GetDisplayNameExpression(validator, propRule, localName);
+        return $"{{({displayExpr})}}";
     }
 
     private static string BuildBetweenCondition(
@@ -359,36 +436,33 @@ internal static class NullRangeRuleEmitter
 
     private static void EmitConditionalFailure(
         StringBuilder sb,
+        string indent,
         string condition,
-        string propertyName,
+        ValidatorModel validator,
+        PropertyRuleModel propRule,
+        RuleCallModel rule,
+        string localName,
         string messageExpression,
-        string attemptedValueExpression,
-        string errorCode,
-        string failureType)
+        string defaultErrorCode,
+        string failureType,
+        string? extraFormatArgs,
+        string? cascadeStopStatement)
     {
-        var propNameLiteral = FormatStringLiteral(propertyName);
-        var errorCodeLiteral = FormatStringLiteral(errorCode);
-
-        sb.AppendLine($"            if ({condition})");
-        sb.AppendLine("            {");
-        sb.AppendLine($"                errors ??= new global::System.Collections.Generic.List<{failureType}>(4);");
-        sb.AppendLine($"                errors.Add(new {failureType}({propNameLiteral}, {messageExpression}, {attemptedValueExpression}) {{ ErrorCode = {errorCodeLiteral} }});");
-        sb.AppendLine("            }");
-    }
-
-    private static void EmitUnconditionalFailure(
-        StringBuilder sb,
-        string propertyName,
-        string messageExpression,
-        string attemptedValueExpression,
-        string errorCode,
-        string failureType)
-    {
-        var propNameLiteral = FormatStringLiteral(propertyName);
-        var errorCodeLiteral = FormatStringLiteral(errorCode);
-
-        sb.AppendLine($"            errors ??= new global::System.Collections.Generic.List<{failureType}>(4);");
-        sb.AppendLine($"            errors.Add(new {failureType}({propNameLiteral}, {messageExpression}, {attemptedValueExpression}) {{ ErrorCode = {errorCodeLiteral} }});");
+        sb.Append(indent).AppendLine($"if ({condition})");
+        sb.Append(indent).AppendLine("{");
+        FailureEmitter.EmitFailure(
+            sb,
+            indent + "    ",
+            validator,
+            propRule,
+            rule,
+            localName,
+            messageExpression,
+            defaultErrorCode,
+            failureType,
+            extraFormatArgs,
+            cascadeStopStatement);
+        sb.Append(indent).AppendLine("}");
     }
 
     private static bool IsNonNullableValueType(PropertyTypeKind kind)

@@ -1,37 +1,170 @@
-#nullable enable
+﻿#nullable enable
 FluentValidation.AbstractValidator<T>
 FluentValidation.AbstractValidator<T>.AbstractValidator() -> void
-virtual FluentValidation.AbstractValidator<T>.CanValidateInstancesOfType(System.Type! type) -> bool
-FluentValidation.AbstractValidator<T>.RuleFor<TProperty>(System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> AotValidation.IRuleBuilderInitial<T, TProperty>!
-virtual FluentValidation.AbstractValidator<T>.Validate(T instance) -> FluentValidation.Results.ValidationResult!
-virtual FluentValidation.AbstractValidator<T>.ValidateAndThrow(T instance) -> void
+FluentValidation.AbstractValidator<T>.ClassLevelCascadeMode.get -> FluentValidation.CascadeMode
+FluentValidation.AbstractValidator<T>.ClassLevelCascadeMode.set -> void
+FluentValidation.AbstractValidator<T>.RuleFor<TProperty>(System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> FluentValidation.IRuleBuilderInitial<T, TProperty>!
+FluentValidation.AbstractValidator<T>.RuleLevelCascadeMode.get -> FluentValidation.CascadeMode
+FluentValidation.AbstractValidator<T>.RuleLevelCascadeMode.set -> void
+FluentValidation.CascadeMode
+FluentValidation.CascadeMode.Continue = 0 -> FluentValidation.CascadeMode
+FluentValidation.CascadeMode.Stop = 2 -> FluentValidation.CascadeMode
+FluentValidation.ComparisonRuleExtensions
+FluentValidation.DefaultValidatorExtensions
+FluentValidation.DefaultValidatorOptions
+FluentValidation.IRuleBuilder<T, TProperty>
+FluentValidation.IRuleBuilderInitial<T, TProperty>
+FluentValidation.IRuleBuilderOptions<T, TProperty>
+FluentValidation.IValidationContext
+FluentValidation.IValidationContext.InstanceToValidate.get -> object!
+FluentValidation.IValidationContext.RootContextData.get -> System.Collections.Generic.IDictionary<string!, object!>!
 FluentValidation.IValidator
 FluentValidation.IValidator.CanValidateInstancesOfType(System.Type! type) -> bool
 FluentValidation.IValidator<T>
 FluentValidation.IValidator<T>.Validate(T instance) -> FluentValidation.Results.ValidationResult!
 FluentValidation.IValidator<T>.ValidateAndThrow(T instance) -> void
+FluentValidation.Results.FluentValidationJsonSerializerContext
 FluentValidation.Results.ValidationFailure
+FluentValidation.Results.ValidationFailure.Severity.get -> FluentValidation.Severity
+FluentValidation.Results.ValidationFailure.Severity.set -> void
 FluentValidation.Results.ValidationFailure.ValidationFailure() -> void
 FluentValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage) -> void
 FluentValidation.Results.ValidationFailure.ValidationFailure(string! propertyName, string! errorMessage, object? attemptedValue) -> void
+FluentValidation.Results.ValidationFailureJsonConverter
+FluentValidation.Results.ValidationFailureJsonConverter.ValidationFailureJsonConverter() -> void
 FluentValidation.Results.ValidationResult
 FluentValidation.Results.ValidationResult.Errors.get -> System.Collections.Generic.List<FluentValidation.Results.ValidationFailure!>!
 FluentValidation.Results.ValidationResult.Errors.set -> void
-virtual FluentValidation.Results.ValidationResult.IsValid.get -> bool
 FluentValidation.Results.ValidationResult.RuleSetsExecuted.get -> string![]?
 FluentValidation.Results.ValidationResult.RuleSetsExecuted.set -> void
 FluentValidation.Results.ValidationResult.ToDictionary() -> System.Collections.Generic.IDictionary<string!, string![]!>!
-override FluentValidation.Results.ValidationResult.ToString() -> string!
 FluentValidation.Results.ValidationResult.ToString(string? separator) -> string!
-static FluentValidation.Results.ValidationResult.Valid.get -> FluentValidation.Results.ValidationResult!
 FluentValidation.Results.ValidationResult.ValidationResult() -> void
 FluentValidation.Results.ValidationResult.ValidationResult(System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationFailure!>! failures) -> void
 FluentValidation.Results.ValidationResult.ValidationResult(System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationResult!>! otherResults) -> void
+FluentValidation.Results.ValidationResultJsonConverter
+FluentValidation.Results.ValidationResultJsonConverter.ValidationResultJsonConverter() -> void
+FluentValidation.Severity
+FluentValidation.Severity.Error = 0 -> FluentValidation.Severity
+FluentValidation.Severity.Info = 2 -> FluentValidation.Severity
+FluentValidation.Severity.Warning = 1 -> FluentValidation.Severity
+FluentValidation.ValidationContext<T>
+FluentValidation.ValidationContext<T>.AddFailure(FluentValidation.Results.ValidationFailure! failure) -> void
+FluentValidation.ValidationContext<T>.AddFailure(string! errorMessage) -> void
+FluentValidation.ValidationContext<T>.AddFailure(string! propertyName, string! errorMessage) -> void
+FluentValidation.ValidationContext<T>.DisplayName.get -> string!
+FluentValidation.ValidationContext<T>.InstanceToValidate.get -> T
+FluentValidation.ValidationContext<T>.PropertyPath.get -> string!
+FluentValidation.ValidationContext<T>.RootContextData.get -> System.Collections.Generic.IDictionary<string!, object!>!
+FluentValidation.ValidationContext<T>.ValidationContext(T instanceToValidate) -> void
 FluentValidation.ValidationException
 FluentValidation.ValidationException.Errors.get -> System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationFailure!>!
 FluentValidation.ValidationException.ValidationException() -> void
 FluentValidation.ValidationException.ValidationException(string! message) -> void
-FluentValidation.ValidationException.ValidationException(string! message, System.Exception! innerException) -> void
 FluentValidation.ValidationException.ValidationException(string! message, System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationFailure!>! errors) -> void
 FluentValidation.ValidationException.ValidationException(string! message, System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationFailure!>! errors, bool appendDefaultMessage) -> void
+FluentValidation.ValidationException.ValidationException(string! message, System.Exception! innerException) -> void
 FluentValidation.ValidationException.ValidationException(System.Collections.Generic.IEnumerable<FluentValidation.Results.ValidationFailure!>! errors) -> void
+FluentValidation.ValidatorConfiguration
+FluentValidation.ValidatorConfiguration.DefaultClassLevelCascadeMode.get -> FluentValidation.CascadeMode
+FluentValidation.ValidatorConfiguration.DefaultClassLevelCascadeMode.set -> void
+FluentValidation.ValidatorConfiguration.DefaultRuleLevelCascadeMode.get -> FluentValidation.CascadeMode
+FluentValidation.ValidatorConfiguration.DefaultRuleLevelCascadeMode.set -> void
+FluentValidation.ValidatorConfiguration.OnFailureCreated.get -> System.Func<FluentValidation.Results.ValidationFailure!, object?, object?, object?, object?, FluentValidation.Results.ValidationFailure!>?
+FluentValidation.ValidatorConfiguration.OnFailureCreated.set -> void
+FluentValidation.ValidatorConfiguration.Severity.get -> FluentValidation.Severity
+FluentValidation.ValidatorConfiguration.Severity.set -> void
+FluentValidation.ValidatorConfiguration.ValidatorConfiguration() -> void
+FluentValidation.ValidatorOptions
+FluentValidation.Validators.EmailValidationMode
+FluentValidation.Validators.EmailValidationMode.AspNetCoreCompatible = 1 -> FluentValidation.Validators.EmailValidationMode
+FluentValidation.Validators.EmailValidationMode.Net4xRegex = 0 -> FluentValidation.Validators.EmailValidationMode
+override FluentValidation.Results.ValidationFailureJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> FluentValidation.Results.ValidationFailure?
+override FluentValidation.Results.ValidationFailureJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, FluentValidation.Results.ValidationFailure! value, System.Text.Json.JsonSerializerOptions! options) -> void
+override FluentValidation.Results.ValidationResult.ToString() -> string!
+override FluentValidation.Results.ValidationResultJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> FluentValidation.Results.ValidationResult?
+override FluentValidation.Results.ValidationResultJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, FluentValidation.Results.ValidationResult! value, System.Text.Json.JsonSerializerOptions! options) -> void
+static FluentValidation.ComparisonRuleExtensions.Equal<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.Equal<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression, System.Collections.Generic.IEqualityComparer<TProperty>? comparer) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.Equal<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty toCompare) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.Equal<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty toCompare, System.Collections.Generic.IEqualityComparer<TProperty>? comparer) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty valueToCompare) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty valueToCompare) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty valueToCompare) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.GreaterThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty valueToCompare) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty valueToCompare) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.LessThan<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty valueToCompare) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty valueToCompare) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty?>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.LessThanOrEqualTo<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty valueToCompare) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.NotEqual<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.NotEqual<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Linq.Expressions.Expression<System.Func<T, TProperty>!>! expression, System.Collections.Generic.IEqualityComparer<TProperty>? comparer) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.NotEqual<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty toCompare) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.ComparisonRuleExtensions.NotEqual<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, TProperty toCompare, System.Collections.Generic.IEqualityComparer<TProperty>? comparer) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorExtensions.CreditCard<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.Custom<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Action<TProperty, FluentValidation.ValidationContext<T>!>! action) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorExtensions.EmailAddress<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, FluentValidation.Validators.EmailValidationMode mode = FluentValidation.Validators.EmailValidationMode.AspNetCoreCompatible) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.Empty<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorExtensions.ExactLength<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, int exactLength) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.ExactLength<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, int>! exactLength) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.ExclusiveBetween<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty from, TProperty to) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.DefaultValidatorExtensions.ExclusiveBetween<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty from, TProperty to, System.Collections.Generic.IComparer<TProperty>! comparer) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.DefaultValidatorExtensions.InclusiveBetween<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty from, TProperty to) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.DefaultValidatorExtensions.InclusiveBetween<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty?>! ruleBuilder, TProperty from, TProperty to, System.Collections.Generic.IComparer<TProperty>! comparer) -> FluentValidation.IRuleBuilderOptions<T, TProperty?>!
+static FluentValidation.DefaultValidatorExtensions.IsEnumName<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Type! enumType, bool caseSensitive = true) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.IsInEnum<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorExtensions.Length<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, int exactLength) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.Length<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, int min, int max) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.Length<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, int>! exactLength) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.Length<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, int>! min, System.Func<T, int>! max) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.Matches<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, string! expression) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.Matches<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, string! expression, System.Text.RegularExpressions.RegexOptions options) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.Matches<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Text.RegularExpressions.Regex! regex) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.MaximumLength<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, int maximumLength) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.MaximumLength<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, int>! maximumLength) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.MinimumLength<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, int minimumLength) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.MinimumLength<T>(this FluentValidation.IRuleBuilder<T, string?>! ruleBuilder, System.Func<T, int>! minimumLength) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static FluentValidation.DefaultValidatorExtensions.Must<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Func<T, TProperty, bool>! predicate) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorExtensions.Must<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder, System.Func<TProperty, bool>! predicate) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorExtensions.NotEmpty<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorExtensions.NotNull<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorExtensions.Null<T, TProperty>(this FluentValidation.IRuleBuilder<T, TProperty>! ruleBuilder) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorExtensions.PrecisionScale<T>(this FluentValidation.IRuleBuilder<T, decimal?>! ruleBuilder, int precision, int scale, bool ignoreTrailingZeros) -> FluentValidation.IRuleBuilderOptions<T, decimal?>!
+static FluentValidation.DefaultValidatorExtensions.PrecisionScale<T>(this FluentValidation.IRuleBuilder<T, decimal>! ruleBuilder, int precision, int scale, bool ignoreTrailingZeros) -> FluentValidation.IRuleBuilderOptions<T, decimal>!
+static FluentValidation.DefaultValidatorOptions.Cascade<T, TProperty>(this FluentValidation.IRuleBuilderInitial<T, TProperty>! ruleBuilder, FluentValidation.CascadeMode cascadeMode) -> FluentValidation.IRuleBuilderInitial<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.DependentRules<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Action! action) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.OnFailure<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Action<T, FluentValidation.Results.ValidationFailure!>! onFailure) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.OnFailure<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Action<T>! onFailure) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.OverridePropertyName<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, string! propertyName) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.WithErrorCode<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, string! errorCode) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.WithMessage<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, string! errorMessage) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.WithMessage<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, string!>! messageProvider) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.WithMessage<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, TProperty, string!>! messageProvider) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.WithName<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, string! overridePropertyName) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.WithName<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, string!>! nameProvider) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.WithSeverity<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, FluentValidation.Severity severity) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.WithSeverity<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, FluentValidation.Severity>! severityProvider) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.WithSeverity<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, TProperty, FluentValidation.Severity>! severityProvider) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.WithState<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, object?>! stateProvider) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.DefaultValidatorOptions.WithState<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T, TProperty>! rule, System.Func<T, TProperty, object?>! stateProvider) -> FluentValidation.IRuleBuilderOptions<T, TProperty>!
+static FluentValidation.Results.ValidationResult.Valid.get -> FluentValidation.Results.ValidationResult!
+static FluentValidation.ValidatorOptions.Global.get -> FluentValidation.ValidatorConfiguration!
+virtual FluentValidation.AbstractValidator<T>.CanValidateInstancesOfType(System.Type! type) -> bool
+virtual FluentValidation.AbstractValidator<T>.Validate(T instance) -> FluentValidation.Results.ValidationResult!
+virtual FluentValidation.AbstractValidator<T>.ValidateAndThrow(T instance) -> void
+virtual FluentValidation.Results.ValidationResult.IsValid.get -> bool

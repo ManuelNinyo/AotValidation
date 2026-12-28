@@ -22,16 +22,18 @@ namespace AotValidation.Generated
             global::System.ArgumentNullException.ThrowIfNull(instance);
             global::System.Collections.Generic.List<global::FluentValidation.Results.ValidationFailure>? errors = null;
             var __val_0 = instance.Reference;
-            if (global::AotValidation.Internal.NullabilityValidationHelpers.IsNullOrWhiteSpace(__val_0))
+            do
             {
-                errors ??= new global::System.Collections.Generic.List<global::FluentValidation.Results.ValidationFailure>(4);
-                errors.Add(new global::FluentValidation.Results.ValidationFailure("Reference", "'Reference' must not be empty.", __val_0) { ErrorCode = "NotEmptyValidator" });
-            }
-            if (global::AotValidation.Internal.RangeValidationHelpers.FailsMinimumLength(__val_0, 3))
-            {
-                errors ??= new global::System.Collections.Generic.List<global::FluentValidation.Results.ValidationFailure>(4);
-                errors.Add(new global::FluentValidation.Results.ValidationFailure("Reference", $"The length of 'Reference' must be at least {3} characters. You entered {__val_0!.Length} characters.", __val_0) { ErrorCode = "MinimumLengthValidator" });
-            }
+                if (global::AotValidation.Internal.NullabilityValidationHelpers.IsNullOrWhiteSpace(__val_0))
+                {
+                    global::AotValidation.Internal.ValidationHelpers.RecordFailure(ref errors, new global::FluentValidation.Results.ValidationFailure("Reference", "'Reference' must not be empty.", __val_0) { ErrorCode = "NotEmptyValidator", Severity = (global::FluentValidation.Severity)(int)(global::AotValidation.ValidatorOptions.Global.Severity) }, __val_0);
+                    if (global::AotValidation.ValidatorOptions.Global.DefaultRuleLevelCascadeMode == global::AotValidation.CascadeMode.Stop) { break; }
+                }
+                if (global::AotValidation.Internal.RangeValidationHelpers.FailsMinimumLength(__val_0, 3))
+                {
+                    global::AotValidation.Internal.ValidationHelpers.RecordFailure(ref errors, new global::FluentValidation.Results.ValidationFailure("Reference", $"The length of 'Reference' must be at least {3} characters. You entered {__val_0!.Length} characters.", __val_0) { ErrorCode = "MinimumLengthValidator", Severity = (global::FluentValidation.Severity)(int)(global::AotValidation.ValidatorOptions.Global.Severity) }, __val_0);
+                }
+            } while (false);
             return errors is null ? global::FluentValidation.Results.ValidationResult.Valid : new global::FluentValidation.Results.ValidationResult(errors);
         }
 
