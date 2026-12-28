@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/ManuelNinyo/AotValidation/compare/v0.3.1...v0.4.0) (2026-12-28)
+
+
+### Features
+
+* **m2:** implement v0.2.0 rules, formatting, chaining, bridge, JSON & docs ([#41](https://github.com/ManuelNinyo/AotValidation/issues/41)) ([4911ca5](https://github.com/ManuelNinyo/AotValidation/commit/4911ca5cf85879bdd41e7d0a2df395d19bf2cd92))
+
 ## [0.3.1](https://github.com/ManuelNinyo/AotValidation/compare/v0.3.0...v0.3.1) (2026-12-25)
 
 
